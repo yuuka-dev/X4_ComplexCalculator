@@ -1,4 +1,9 @@
 ﻿# X4: Foundations Complex Calculator
+
+> This is a fork of [Ocelot1210/X4_ComplexCalculator](https://github.com/Ocelot1210/X4_ComplexCalculator) (v3.1.11). The screens and operations are being rebuilt.  
+> Changes from upstream: .NET 11, the automatic update is disabled, and tests for the calculator are added.  
+> Licensed under the [Apache License 2.0](./LICENSE), the same as upstream.
+
 ![top.jpg](./.img/en/top.jpg)
 
 # Other languages
@@ -79,7 +84,6 @@ Contributions are welcomed!
 - [Microsoft.Extensions.Configuration](https://github.com/dotnet/runtime)
 - [Microsoft.NET.Test.Sdk](https://github.com/microsoft/vstest/)
 - [Microsoft.Xaml.Behaviors.Wpf](https://github.com/microsoft/XamlBehaviorsWpf)
-- [Onova](https://github.com/Tyrrrz/Onova)
 - [Pfim](https://github.com/nickbabcock/Pfim)
 - [Prism](https://github.com/PrismLibrary/Prism)
 - [ReactiveProperty](https://github.com/runceel/ReactiveProperty)

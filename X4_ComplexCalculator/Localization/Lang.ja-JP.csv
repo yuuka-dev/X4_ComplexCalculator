@@ -127,21 +127,10 @@ MainWindow_Menu_Language_Title;言語
 # Help(H) ---------------------------------------------
 MainWindow_Menu_Help_Title;ヘルプ(_H)
 MainWindow_Menu_Help_ReportIssue;問題を報告
-MainWindow_Menu_Help_CheckUpdateAtLaunch;起動時に更新を確認する
-MainWindow_Menu_Help_CheckUpdate_Title;更新を確認...
 MainWindow_Menu_Help_VersionInfo_Title;バージョン情報
 MainWindow_Menu_Help_VersionInfo_MessageTitle;X4_ComplexCalculator
-MainWindow_Menu_Help_VersionInfo_MessageDescription;X4_ComplexCalculator\r\n\r\nバージョン: {0}\r\nコミット: {1}\r\n日付: {2}\r\n.NET : {3}
-
-
-# Check update -----------------------------------------
-CheckUpdate_Title;更新を確認...
-CheckUpdate_NoUpdateDescription;X4_ComplexCalculator v{0} は最新です。
-CheckUpdate_HasUpdateDescription;X4_ComplexCalculator v{0} は v{1} へ更新できます。\r\n更新しますか？
-CheckUpdate_FailedDescription;更新の確認に失敗しました。\r\n時間をおいて再試行して下さい。
-CheckUpdate_StartDownloadDescription;更新ファイルのダウンロード中です。\r\nアプリケーションの終了後に更新が適用されます。
-CheckUpdate_FinishedDownloadDescription;更新ファイルのダウンロードが完了しました。アプリケーションの終了後に更新が適用されます。
-CheckUpdate_NowDownloading;ダウンロード中...
+MainWindow_Menu_Help_VersionInfo_MessageDescription;X4_ComplexCalculator\r\n\r\nバージョン: {0}\r\nコミット: {1}\r\n日付: {2}\r\n.NET : {3}\r\n\r\n{4}
+VersionInfo_ForkNotice;これは Ocelot1210/X4_ComplexCalculator の fork です: https://github.com/Ocelot1210/X4_ComplexCalculator
 
 
 # ------------------------------------------------------

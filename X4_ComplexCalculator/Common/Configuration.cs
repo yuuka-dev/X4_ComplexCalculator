@@ -80,16 +80,6 @@ public class Configuration
             SetValue("AppSettings.Language", value.Name);
         }
     }
-
-
-    /// <summary>
-    /// 起動時に更新を確認するか
-    /// </summary>
-    public bool CheckUpdateAtLaunch
-    {
-        get => _config["AppSettings:CheckUpdateAtLaunch"] != bool.FalseString;
-        set => SetValue("AppSettings.CheckUpdateAtLaunch", value.ToString());
-    }
     #endregion
 
 
@@ -98,7 +88,7 @@ public class Configuration
     /// コンストラクタ
     /// </summary>
     /// <param name="path">設定ファイルのパス</param>
-    private Configuration(string path)
+    internal Configuration(string path)
     {
         // 設定ファイルが無効なら修復する
         if (!IsValidSettingFile(path))
@@ -134,8 +124,7 @@ public class Configuration
             {
                 "AppSettings:X4DBPath",
                 "AppSettings:CommonDBPath",
-                "AppSettings:Language",
-                "AppSettings:CheckUpdateAtLaunch"
+                "AppSettings:Language"
             };
 
             ret = keys.All(x => conf[x] is not null);
@@ -176,8 +165,7 @@ public class Configuration
                 new JObject(
                     new JProperty("X4DBPath", conf?["AppSettings:X4DBPath"] ?? ".\\db\\x4.db"),
                     new JProperty("CommonDBPath", conf?["AppSettings:CommonDBPath"] ?? ".\\db\\common.db"),
-                    new JProperty("Language", conf?["AppSettings:Language"] ?? ""),
-                    new JProperty("CheckUpdateAtLaunch", conf?["AppSettings:Language"] ?? "True")
+                    new JProperty("Language", conf?["AppSettings:Language"] ?? "")
                 )));
 
         var text = JsonConvert.SerializeObject(json, Formatting.Indented);

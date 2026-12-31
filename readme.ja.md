@@ -1,4 +1,9 @@
 ﻿# X4: Foundations ステーション計算機
+
+> このリポジトリは [Ocelot1210/X4_ComplexCalculator](https://github.com/Ocelot1210/X4_ComplexCalculator) (v3.1.11) の fork です．画面と操作を作り直している途中です．  
+> 上流からの変更点: .NET 11，自動更新の停止，計算機のテストの追加．  
+> ライセンスは上流と同じ [Apache License 2.0](./LICENSE) です．
+
 ![top.jpg](./.img/ja/top.jpg)
 
 # Other languages
@@ -81,7 +86,6 @@ X4 Complex Calclator は [Apache License 2.0](https://github.com/Ocelot1210/X4_C
 - [Microsoft.Extensions.Configuration](https://github.com/dotnet/runtime)
 - [Microsoft.NET.Test.Sdk](https://github.com/microsoft/vstest/)
 - [Microsoft.Xaml.Behaviors.Wpf](https://github.com/microsoft/XamlBehaviorsWpf)
-- [Onova](https://github.com/Tyrrrz/Onova)
 - [Pfim](https://github.com/nickbabcock/Pfim)
 - [Prism](https://github.com/PrismLibrary/Prism)
 - [ReactiveProperty](https://github.com/runceel/ReactiveProperty)
