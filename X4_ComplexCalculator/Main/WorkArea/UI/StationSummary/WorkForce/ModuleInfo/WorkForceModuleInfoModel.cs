@@ -258,16 +258,20 @@ class WorkForceModuleInfoModel : BindableBase
             var itm = WorkForceDetails.FirstOrDefault(x => x.ModuleID == module.ID);
             if (itm is not null)
             {
+                // 同じモジュールの行が 2 行以上あると，内訳の個数が実際の合計より小さくなることがある (issue #4)．
+                // 個数 0 の内訳は内訳が無いのと同じに扱い，引かない (引くと必要労働者が負になる)
+                var removedCount = itm.ModuleCount == 0 ? 0 : moduleCount;
+
                 if (0 < itm.WorkForce)
                 {
-                    capacity += moduleCount * itm.WorkForce;
+                    capacity += removedCount * itm.WorkForce;
                 }
                 else
                 {
-                    needWorkforce += moduleCount * itm.MaxWorkers;
+                    needWorkforce += removedCount * itm.MaxWorkers;
                 }
 
-                itm.ModuleCount -= moduleCount;
+                itm.ModuleCount -= removedCount;
                 // Move や同じモジュールへの置き換えでは一覧に残っているので，内訳の行は消さない
                 if (itm.ModuleCount == 0 && !_modules.Modules.Any(x => x.Module.ID == itm.ModuleID))
                 {

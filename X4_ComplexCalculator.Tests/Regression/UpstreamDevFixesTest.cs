@@ -90,4 +90,48 @@ public class UpstreamDevFixesTest
 
         Assert.Equal(50, station.Data.Settings.Workforce.Need);
     });
+
+
+    /// <summary>
+    /// 同じモジュールが 2 行あると内訳の合計が実際より小さくなる (issue #4)．そこから行を消しても，必要労働者は負にならない
+    /// </summary>
+    [Fact]
+    public void DuplicateRows_ZeroThenRemoveBoth_NeedWorkforceIsZero() => Sta.Run(() =>
+    {
+        using var station = new TestStation();
+        var a = station.AddModule(SyntheticDb.ModPlate);
+        var b = station.AddModule(SyntheticDb.ModPlate);
+        var workforce = station.Data.Settings.Workforce;
+        var modules = station.Data.ModulesInfo.Modules;
+
+        b.ModuleCount = 0;
+        modules.Remove(b);
+        modules.Remove(a);
+
+        Assert.Equal(0, workforce.Need);
+
+        station.AddModule(SyntheticDb.ModPlate);
+
+        Assert.Equal(200, workforce.Need);
+    });
+
+
+    /// <summary>
+    /// 個数を 0 にしなくても，減らしてから 2 行とも消すと同じことが起きる
+    /// </summary>
+    [Fact]
+    public void DuplicateRows_DecreaseThenRemoveBoth_NeedWorkforceIsZero() => Sta.Run(() =>
+    {
+        using var station = new TestStation();
+        var a = station.AddModule(SyntheticDb.ModPlate);
+        var b = station.AddModule(SyntheticDb.ModPlate, 2);
+        var workforce = station.Data.Settings.Workforce;
+        var modules = station.Data.ModulesInfo.Modules;
+
+        b.ModuleCount = 1;
+        modules.Remove(a);
+        modules.Remove(b);
+
+        Assert.Equal(0, workforce.Need);
+    });
 }
