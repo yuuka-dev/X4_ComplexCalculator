@@ -50,6 +50,7 @@
 
 ## 4. 導入方法
 この fork にはまだリリースがありません．ソースからビルドして下さい (.NET 11 SDK が必要です)．  
+ソースは `git clone` で取得して下さい (ZIP でダウンロードしたものは，バージョン情報を作れずビルドに失敗します)．  
 `dotnet build X4_ComplexCalculator.sln -c Release`  
 アプリは `X4_ComplexCalculator/bin/Release/net11.0-windows/` にできます．  
 

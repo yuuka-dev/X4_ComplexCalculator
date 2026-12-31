@@ -48,6 +48,7 @@ This application is a station calculator for the game [X4: Foundations](http://w
 
 ## 4. How to install
 This fork has no release yet. Please build it from source (.NET 11 SDK is required).  
+Get the source with `git clone` (a ZIP download fails to build because the version information cannot be generated).  
 `dotnet build X4_ComplexCalculator.sln -c Release`  
 The application is created in `X4_ComplexCalculator/bin/Release/net11.0-windows/`.  
 
