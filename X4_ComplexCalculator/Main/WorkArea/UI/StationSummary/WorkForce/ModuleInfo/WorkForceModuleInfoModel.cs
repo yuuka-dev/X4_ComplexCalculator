@@ -251,27 +251,40 @@ class WorkForceModuleInfoModel : BindableBase
         var needWorkforce = 0L;
         var capacity = 0L;
 
+        using var removeTargets = new PooledSet<WorkForceModuleInfoDetailsItem>();
+
         foreach (var (module, moduleCount) in details)
         {
             var itm = WorkForceDetails.FirstOrDefault(x => x.ModuleID == module.ID);
             if (itm is not null)
             {
+                // 同じモジュールの行が 2 行以上あると，内訳の個数が実際の合計より小さくなることがある (issue #4)．
+                // 個数 0 の内訳は内訳が無いのと同じに扱い，引かない (引くと必要労働者が負になる)
+                var removedCount = itm.ModuleCount == 0 ? 0 : moduleCount;
+
                 if (0 < itm.WorkForce)
                 {
-                    capacity += moduleCount * itm.WorkForce;
+                    capacity += removedCount * itm.WorkForce;
                 }
                 else
                 {
-                    needWorkforce += moduleCount * itm.MaxWorkers;
+                    needWorkforce += removedCount * itm.MaxWorkers;
                 }
 
-                itm.ModuleCount -= moduleCount;
+                itm.ModuleCount -= removedCount;
+                // Move や同じモジュールへの置き換えでは一覧に残っているので，内訳の行は消さない
+                if (itm.ModuleCount == 0 && !_modules.Modules.Any(x => x.Module.ID == itm.ModuleID))
+                {
+                    removeTargets.Add(itm);
+                }
             }
         }
 
         _settings.Workforce.Need -= needWorkforce;
         _settings.Workforce.Capacity -= capacity;
 
-        WorkForceDetails.RemoveAll(x => x.ModuleCount == 0);
+        // RemoveAll(x => x.ModuleCount == 0) にすると，今回の操作と関係ない個数 0 の行まで消えて，
+        // 後でその行の個数を変えたときに落ちるので，今回 0 になった行だけを消す
+        WorkForceDetails.RemoveAll(x => removeTargets.Contains(x));
     }
 }

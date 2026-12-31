@@ -2,7 +2,6 @@
 using GongSolutions.Wpf.DragDrop;
 using Prism.Commands;
 using Prism.Mvvm;
-using Reactive.Bindings;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -10,13 +9,11 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using WPFLocalizeExtension.Engine;
 using X4_ComplexCalculator.Common;
 using X4_ComplexCalculator.Common.Dialog.MessageBoxes;
-using X4_ComplexCalculator.Infrastructure;
 using X4_ComplexCalculator.Main.Menu.File.Export;
 using X4_ComplexCalculator.Main.Menu.File.Import;
 using X4_ComplexCalculator.Main.Menu.File.Import.LoadoutImport;
@@ -80,12 +77,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
     /// DBビュワーウィンドウ
     /// </summary>
     private Window? _dBViewerWindow;
-
-
-    /// <summary>
-    /// アップデート機能
-    /// </summary>
-    private readonly ApplicationUpdater _applicationUpdater = new();
     #endregion
 
 
@@ -154,24 +145,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
     /// 問題を報告
     /// </summary>
     public ICommand ReportIssueCommand { get; }
-
-
-    /// <summary>
-    /// 起動時に更新を確認するかのチェック状態
-    /// </summary>
-    public ReactiveProperty<bool> CheckUpdateAtLaunch { get; }
-
-
-    /// <summary>
-    /// 起動時に更新を確認するか
-    /// </summary>
-    public ICommand SetCheckUpdateAtLaunchCommand { get; }
-
-
-    /// <summary>
-    /// 更新を確認...
-    /// </summary>
-    public AsyncReactiveCommand<bool> CheckUpdateCommand { get; }
 
 
     /// <summary>
@@ -265,9 +238,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
         OpenCommand                      = new DelegateCommand(Open);
         UpdateDBCommand                  = new DelegateCommand(_mainWindowModel.UpdateDB);
         ReportIssueCommand               = new DelegateCommand(ReportIssue);
-        CheckUpdateAtLaunch              = new ReactiveProperty<bool>(Configuration.Instance.CheckUpdateAtLaunch);
-        SetCheckUpdateAtLaunchCommand    = new DelegateCommand(SetCheckUpdateAtLaunch);
-        CheckUpdateCommand               = new AsyncReactiveCommand<bool>().WithSubscribe(CheckUpdate);
         VersionInfoCommand               = new DelegateCommand(ShowVersionInfo);
         DocumentClosingCommand           = new DelegateCommand<DocumentClosingEventArgs>(DocumentClosing);
         OpenEmpireOverviewWindowCommand  = new DelegateCommand(OpenEmpireOverviewWindow);
@@ -406,65 +376,15 @@ class MainWindowViewModel : BindableBase, IDropTarget
     /// </summary>
     private void ReportIssue()
     {
-        string url = ThisAssembly.Git.RepositoryUrl[..^4] + "/issues";
+        // origin の URL は ".git" で終わるとは限らない (CI の actions/checkout では付かない)
+        string repositoryUrl = ThisAssembly.Git.RepositoryUrl;
+        if (repositoryUrl.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
+        {
+            repositoryUrl = repositoryUrl[..^4];
+        }
+
+        string url = repositoryUrl + "/issues";
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-    }
-
-
-    /// <summary>
-    /// 更新確認ON/OFF
-    /// </summary>
-    private void SetCheckUpdateAtLaunch()
-    {
-        Configuration.Instance.CheckUpdateAtLaunch = !Configuration.Instance.CheckUpdateAtLaunch;
-        CheckUpdateAtLaunch.Value = Configuration.Instance.CheckUpdateAtLaunch;
-    }
-
-
-    /// <summary>
-    /// 更新を確認...
-    /// </summary>
-    private async Task CheckUpdate(bool isUserOperation = false)
-    {
-        if (_applicationUpdater.FinishedDownload && isUserOperation)
-        {
-            _localizedMessageBox.Ok("Lang:CheckUpdate_FinishedDownloadDescription", "Lang:CheckUpdate_Title");
-            return;
-        }
-        else if (_applicationUpdater.NowDownloading && isUserOperation)
-        {
-            _localizedMessageBox.Ok("Lang:CheckUpdate_StartDownloadDescription", "Lang:CheckUpdate_Title");
-            return;
-        }
-
-        string? latestVersion;
-        try
-        {
-            latestVersion = await _applicationUpdater.CheckUpdate();
-        }
-        catch (HttpRequestException)
-        {
-            if (isUserOperation)
-            {
-                _localizedMessageBox.Error("Lang:CheckUpdate_FailedDescription", "Lang:CheckUpdate_Title");
-            }
-            return;
-        }
-        if (latestVersion is null)
-        {
-            if (isUserOperation)
-            {
-                _localizedMessageBox.Ok("Lang:CheckUpdate_NoUpdateDescription", "Lang:CheckUpdate_Title", VersionInfo.BASE_VERSION);
-            }
-            return;
-        }
-
-        var result = _localizedMessageBox.YesNo("Lang:CheckUpdate_HasUpdateDescription", "Lang:CheckUpdate_Title", LocalizedMessageBoxResult.Yes, VersionInfo.BASE_VERSION, latestVersion);
-
-        if (result != LocalizedMessageBoxResult.Yes) return;
-
-        _applicationUpdater.StartDownloadByBackground();
-        _localizedMessageBox.Ok("Lang:CheckUpdate_StartDownloadDescription", "Lang:CheckUpdate_Title");
     }
 
 
@@ -478,7 +398,9 @@ class MainWindowViewModel : BindableBase, IDropTarget
         const string DATE = ThisAssembly.Git.CommitDate;
         var dotnetVersion = Environment.Version.ToString();
 
-        _localizedMessageBox.Ok("Lang:MainWindow_Menu_Help_VersionInfo_MessageDescription", "Lang:MainWindow_Menu_Help_VersionInfo_MessageTitle", VERSION, COMMIT, DATE, dotnetVersion);
+        var forkNotice = (string)LocalizeDictionary.Instance.GetLocalizedObject("Lang:VersionInfo_ForkNotice", null, null);
+
+        _localizedMessageBox.Ok("Lang:MainWindow_Menu_Help_VersionInfo_MessageDescription", "Lang:MainWindow_Menu_Help_VersionInfo_MessageTitle", VERSION, COMMIT, DATE, dotnetVersion, forkNotice);
     }
 
 
@@ -492,12 +414,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
             // DB接続開始
             _mainWindowModel.Init();
             _workAreaManager.Init();
-
-            // 更新チェックが有効な場合のみ更新を確認する
-            if (Configuration.Instance.CheckUpdateAtLaunch)
-            {
-                CheckUpdateCommand.Execute(false);
-            }
         }
         catch (Exception e)
         {
@@ -517,15 +433,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
         {
             _empireOverviewWindow?.Close();
 
-            if (_applicationUpdater.FinishedDownload) _applicationUpdater.Update();
-            else if (_applicationUpdater.NowDownloading)
-            {
-                var dialog = new UpdateDownloadProglessDialog
-                {
-                    DataContext = new UpdateDownloadProgressViewModel(_applicationUpdater)
-                };
-                dialog.Show();
-            }
             _workAreaManager.Dispose();
         }
     }

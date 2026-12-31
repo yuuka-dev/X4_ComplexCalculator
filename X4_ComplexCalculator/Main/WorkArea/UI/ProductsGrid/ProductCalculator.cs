@@ -263,14 +263,19 @@ class ProductCalculator
                     addModuleProducts.Add((X4Database.Instance.Ware.Get(addProduct.WareID), addProduct.WareAmount * modCount));
                 }
 
-                // 追加予定モジュールにモジュールを追加
-                if (addModules.ContainsKey(module))
+                // モジュール数が 0 を超える場合のみ追加予定に入れる
+                // ※ 日光が 0% だとエネルギーセルを製造できず，追加モジュール数が 0 になる
+                if (0 < modCount)
                 {
-                    addModules[module] += modCount;
-                }
-                else
-                {
-                    addModules.Add(module, modCount);
+                    // 追加予定モジュールにモジュールを追加
+                    if (addModules.ContainsKey(module))
+                    {
+                        addModules[module] += modCount;
+                    }
+                    else
+                    {
+                        addModules.Add(module, modCount);
+                    }
                 }
             }
         }

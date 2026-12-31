@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows7.0</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
 
     <GenerateAssemblyFileVersionAttribute>false</GenerateAssemblyFileVersionAttribute>
@@ -35,7 +35,6 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.0" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-    <PackageReference Include="Onova" Version="2.6.12" />
     <PackageReference Include="Prism.Core" Version="9.0.537" />
     <PackageReference Include="ReactiveProperty" Version="9.6.0" />
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
@@ -46,6 +45,10 @@
     <ProjectReference Include="..\LibX4\LibX4.csproj" />
     <ProjectReference Include="..\X4_ComplexCalculator_CustomControlLibrary\X4_ComplexCalculator_CustomControlLibrary.csproj" />
     <ProjectReference Include="..\X4_DataExporterWPF\X4_DataExporterWPF.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="X4_ComplexCalculator.Tests" />
   </ItemGroup>
 
   <ItemGroup>
