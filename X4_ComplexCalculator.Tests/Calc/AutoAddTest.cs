@@ -41,10 +41,10 @@ public class AutoAddTest
     });
 
 
-    // 既存の不具合: 日光 0 では AutoAddModule が戻らない．ProductCalculator.CalcNeedModules が，生産数が 0 の
-    // モジュールも「0 個追加」として返し続けるので，ProductsGridModel.AutoAddModule の while (true) を抜けられない．
-    // 直したら Skip を外す．
-    [Fact(Timeout = 10000, Skip = "既存の不具合: 日光 0 で AutoAddModule が終わらない")]
+    /// <summary>
+    /// 日光 0% ではエネルギーセルを作れないが，自動追加は終わり，個数 0 のモジュールも足さない
+    /// </summary>
+    [Fact(Timeout = 10000)]
     public async Task AutoAdd_SunlightZero_Terminates()
     {
         using var station = new TestStation();
@@ -53,5 +53,7 @@ public class AutoAddTest
 
         // UI スレッドを塞がないように，別のスレッドで呼ぶ
         await Task.Run(() => station.Products.AutoAddModule());
+
+        Assert.DoesNotContain(station.Data.ModulesInfo.Modules, m => m.Module.ID == SyntheticDb.ModEnergy);
     }
 }
