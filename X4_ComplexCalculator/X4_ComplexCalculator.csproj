@@ -49,6 +49,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="X4_ComplexCalculator.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Properties\" />
   </ItemGroup>
 

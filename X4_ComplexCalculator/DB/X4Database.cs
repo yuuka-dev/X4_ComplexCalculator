@@ -57,6 +57,12 @@ class X4Database : DBConnection
     /// ウェア一覧
     /// </summary>
     private WareManager? _ware;
+
+
+    /// <summary>
+    /// 開いているデータベースのパス
+    /// </summary>
+    private readonly string _dbPath;
     #endregion
 
 
@@ -113,7 +119,41 @@ class X4Database : DBConnection
     /// X4 データベースを開く
     /// </summary>
     /// <param name="dbPath">データベースの絶対パス</param>
-    private X4Database(string dbPath) : base(dbPath) { }
+    private X4Database(string dbPath) : base(dbPath) => _dbPath = dbPath;
+
+
+    /// <summary>
+    /// テスト用: 指定の X4 データベースを開く
+    /// </summary>
+    /// <remarks>
+    /// <see cref="Open"/> と違い，メッセージボックスを出さず，アプリも終了しない．失敗は例外で知らせる．
+    /// </remarks>
+    /// <param name="dbPath">データベースの絶対パス</param>
+    /// <exception cref="InvalidOperationException">別のパスのデータベースを開いている場合</exception>
+    internal static void OpenForTests(string dbPath)
+    {
+        if (_Instance is not null)
+        {
+            if (!string.Equals(Path.GetFullPath(_Instance._dbPath), Path.GetFullPath(dbPath), StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException($"別の X4 データベースを開いています: {_Instance._dbPath}");
+            }
+            return;
+        }
+
+        // Init() の中で Instance を参照するため，先に代入する
+        _Instance = new X4Database(dbPath);
+        try
+        {
+            _Instance.Init();
+        }
+        catch
+        {
+            _Instance.Dispose();
+            _Instance = null;
+            throw;
+        }
+    }
 
 
     /// <summary>
