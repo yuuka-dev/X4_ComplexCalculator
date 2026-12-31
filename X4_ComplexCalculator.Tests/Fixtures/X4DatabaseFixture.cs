@@ -8,6 +8,10 @@ namespace X4_ComplexCalculator.Tests.Fixtures;
 /// <summary>
 /// 一時フォルダに架空の DB を作り，<see cref="X4Database"/> を開く
 /// </summary>
+/// <remarks>
+/// <see cref="X4Database"/> と <c>ProductCalculator</c> は静的に 1 つなので，DB を使うテストは必ず
+/// collection <c>"X4Database"</c> に入れる．fixture は 1 つだけ．
+/// </remarks>
 public sealed class X4DatabaseFixture : IDisposable
 {
     private readonly string _directory;

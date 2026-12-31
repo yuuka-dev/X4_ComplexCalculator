@@ -107,7 +107,8 @@ internal static class SyntheticDb
         AddWare(db, Ore, "t_raw", "solid", 10, 40, 50, 60);
         AddWare(db, Energy, "t_basic", "container", 1, 10, 16, 22);
         AddWare(db, Food, "t_basic", "container", 1, 20, 30, 40);
-        AddWare(db, Plate, "t_refined", "container", 12, 150, 200, 250);
+        // 平均価格 (200) と中間の単価 (225) を区別できるように，この品目だけ非対称にする
+        AddWare(db, Plate, "t_refined", "container", 12, 150, 200, 300);
         AddWare(db, WorkUnit, null, "workunit", 1, 68, 68, 68);
 
         AddProduction(db, Energy, 100, 60);

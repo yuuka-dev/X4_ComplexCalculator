@@ -128,7 +128,8 @@ public class ProductsTest
         station.AddModule(SyntheticDb.ModEnergy);
         station.AddModule(SyntheticDb.ModPlate);
 
-        // 式から出した値 4800×16 + 1500×200 − 2400×50 = 256800 と実際の値は一致した (単価は最低価格と最高価格の中間)
-        Assert.Equal(256800, station.Profit);
+        // 単価の既定は平均価格ではなく，最低価格と最高価格の中間 (板は 225．平均価格は 200)
+        // 4800×16 + 1500×225 − 2400×50 = 294300
+        Assert.Equal(294300, station.Profit);
     });
 }

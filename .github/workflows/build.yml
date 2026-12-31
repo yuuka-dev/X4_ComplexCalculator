@@ -34,7 +34,7 @@ jobs:
         run: dotnet build -c ${{ matrix.Configuration }} --no-restore
 
       - name: Test
-        run: dotnet test
+        run: dotnet test --blame-hang-timeout 5m
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4

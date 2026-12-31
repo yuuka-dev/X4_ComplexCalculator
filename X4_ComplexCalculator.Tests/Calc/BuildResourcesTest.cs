@@ -22,6 +22,7 @@ public class BuildResourcesTest
         Assert.Equal(2, resources.Count);
         Assert.Equal(400, resources[SyntheticDb.Plate]);
         Assert.Equal(700, resources[SyntheticDb.Energy]);
-        Assert.Equal(400 * 200 + 700 * 16, station.BuildingCost);   // 91200
+        // 単価は最低価格と最高価格の中間 (板は 225．平均価格は 200)
+        Assert.Equal(400 * 225 + 700 * 16, station.BuildingCost);   // 101200
     });
 }
