@@ -376,7 +376,14 @@ class MainWindowViewModel : BindableBase, IDropTarget
     /// </summary>
     private void ReportIssue()
     {
-        string url = ThisAssembly.Git.RepositoryUrl[..^4] + "/issues";
+        // origin の URL は ".git" で終わるとは限らない (CI の actions/checkout では付かない)
+        string repositoryUrl = ThisAssembly.Git.RepositoryUrl;
+        if (repositoryUrl.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
+        {
+            repositoryUrl = repositoryUrl[..^4];
+        }
+
+        string url = repositoryUrl + "/issues";
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
     }
 
