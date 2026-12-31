@@ -41,17 +41,22 @@ This application is a station calculator for the game [X4: Foundations](http://w
 
 
 ## 3. Tested environment
-- Windows10 64bit Version 1903
-- .NET Core 3.1  
+- Windows 11 64bit
+- .NET 11 (Desktop Runtime)  
 <br>
 
 
 ## 4. How to install
-Please download from [Release](https://github.com/Ocelot1210/X4_ComplexCalculator/releases) page.  
+This fork has no release yet. Please build it from source (.NET 11 SDK is required).  
+`dotnet build X4_ComplexCalculator.sln -c Release`  
+The application is created in `X4_ComplexCalculator/bin/Release/net11.0-windows/`.  
+
+If you need the upstream version, download it from the [upstream Release](https://github.com/Ocelot1210/X4_ComplexCalculator/releases) page.  
 <br>
 
 ## 5. How to use
-Please refer to [Wiki](https://github.com/Ocelot1210/X4_ComplexCalculator/wiki).
+Please refer to the upstream [Wiki](https://github.com/Ocelot1210/X4_ComplexCalculator/wiki).  
+The screens are being rebuilt, so some parts of the Wiki differ from this version.
 <br>
 
 
