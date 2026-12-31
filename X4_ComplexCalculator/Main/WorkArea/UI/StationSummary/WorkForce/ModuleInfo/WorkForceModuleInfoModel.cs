@@ -251,6 +251,8 @@ class WorkForceModuleInfoModel : BindableBase
         var needWorkforce = 0L;
         var capacity = 0L;
 
+        using var removeTargets = new PooledSet<WorkForceModuleInfoDetailsItem>();
+
         foreach (var (module, moduleCount) in details)
         {
             var itm = WorkForceDetails.FirstOrDefault(x => x.ModuleID == module.ID);
@@ -266,12 +268,19 @@ class WorkForceModuleInfoModel : BindableBase
                 }
 
                 itm.ModuleCount -= moduleCount;
+                // Move や同じモジュールへの置き換えでは一覧に残っているので，内訳の行は消さない
+                if (itm.ModuleCount == 0 && !_modules.Modules.Any(x => x.Module.ID == itm.ModuleID))
+                {
+                    removeTargets.Add(itm);
+                }
             }
         }
 
         _settings.Workforce.Need -= needWorkforce;
         _settings.Workforce.Capacity -= capacity;
 
-        WorkForceDetails.RemoveAll(x => x.ModuleCount == 0);
+        // RemoveAll(x => x.ModuleCount == 0) にすると，今回の操作と関係ない個数 0 の行まで消えて，
+        // 後でその行の個数を変えたときに落ちるので，今回 0 になった行だけを消す
+        WorkForceDetails.RemoveAll(x => removeTargets.Contains(x));
     }
 }
