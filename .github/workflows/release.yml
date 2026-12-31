@@ -17,7 +17,7 @@ jobs:
       - name: Setup .Net 8
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.x.x
+          dotnet-version: 11.x.x
 
       - name: Clean
         run: dotnet clean X4_ComplexCalculator.sln --configuration Release && dotnet nuget locals all --clear

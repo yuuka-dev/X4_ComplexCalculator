@@ -338,3 +338,7 @@ ASALocalRun/
 
 # BeatPulse healthcheck temp database
 healthchecksdb
+
+# ゲームから抽出したデータ（リポジトリに入れない）
+x4.db
+common.db
