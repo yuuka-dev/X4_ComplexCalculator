@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
@@ -39,10 +37,10 @@ public sealed class ToolkitPartsTest
         Assert.Equal(5L, upDown.Value);
 
         // 部品は，中にキーボードのフォーカスがあるときだけ PART_TextBox の字を値にする
-        PretendKeyboardFocusWithin(upDown, true);
+        PretendFocus.SetKeyboardFocusWithin(upDown, true);
         textBox.Text = "12";
         upDown.CommitInput();
-        PretendKeyboardFocusWithin(upDown, false);
+        PretendFocus.SetKeyboardFocusWithin(upDown, false);
         host.Flush();
         Assert.Equal(12L, upDown.Value);
     });
@@ -111,18 +109,6 @@ public sealed class ToolkitPartsTest
 
         Assert.Contains(Descendants<TextBlock>(list), x => x.Text == "項目の名前");
     });
-
-
-    /// <summary>
-    /// 本物のフォーカスは動かさず（作者の作業中の窓を奪わないように），部品の中の目印だけを立てる
-    /// </summary>
-    private static void PretendKeyboardFocusWithin(UIElement element, bool value)
-    {
-        var flags = typeof(UIElement).Assembly.GetType("System.Windows.CoreFlags", throwOnError: true)!;
-        var write = typeof(UIElement).GetMethod("WriteFlag", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        write.Invoke(element, new[] { Enum.Parse(flags, "IsKeyboardFocusWithinCache"), (object)value });
-        Assert.Equal(value, element.IsKeyboardFocusWithin);
-    }
 
 
     private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
