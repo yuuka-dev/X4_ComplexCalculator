@@ -249,6 +249,8 @@ Settings_GroupBox_Station_Header;Station
 Settings_CheckBox_Headquarters_Content;Headquarters
 Settings_TextBlock_ActualWorkforce_Text;Actual workforce = 
 Settings_CheckBox_AlwaysMaximun_Content;Always maximum
+Settings_TextBlock_WorkforceLimit_Text;Max {0:N0} (capacity)
+Settings_TextBlock_NoCapacityHint_Text;Add a habitation module to change this
 Settings_GroupBox_Sector_Header;Sector
 Settings_TextBlock_Sunlight_Text;Sunlight =
 

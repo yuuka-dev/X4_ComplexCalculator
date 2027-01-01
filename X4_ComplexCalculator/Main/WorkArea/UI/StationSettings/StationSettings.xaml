@@ -44,8 +44,25 @@
                                 Minimum="0"
                                 Value="{Binding Workforce.Actual, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource LongUpDownConverter}}" />
                         </StackPanel>
-                        <Slider
+
+                        <!--
+                            欄に入れられる上限（収容人数）．これを超える数は入らない．
+                            欄の右に置くと，右の列が狭いときに横のスクロールが出るので，すぐ下の行に置く
+                        -->
+                        <TextBlock
+                            x:Name="WorkforceLimit"
                             Grid.Row="1"
+                            Foreground="{DynamicResource MutedBrush}">
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{StaticResource FormatStringConverter}">
+                                    <lex:BLoc Key="Lang:Settings_TextBlock_WorkforceLimit_Text" />
+                                    <Binding Mode="OneWay" Path="Workforce.Capacity" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+
+                        <Slider
+                            Grid.Row="2"
                             Margin="0,5,0,5"
                             IsEnabled="{Binding Workforce.AlwaysMaximum, Converter={StaticResource BoolNegativeConverter}}"
                             Maximum="{Binding Workforce.Capacity, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
@@ -54,10 +71,27 @@
                             Value="{Binding Workforce.Actual, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                         <CheckBox
-                            Grid.Row="2"
+                            Grid.Row="3"
                             Content="{lex:Loc Lang:Settings_CheckBox_AlwaysMaximun_Content}"
                             IsChecked="{Binding Workforce.AlwaysMaximum}" />
                     </Grid>
+
+                    <!--  収容人数が 0 の間だけ出す（欄もスライダーも 0 から動かない理由）．表の外に置き，スライダーの幅を字の長さで変えない  -->
+                    <TextBlock
+                        x:Name="NoCapacityHint"
+                        Margin="0,6,0,0"
+                        Text="{lex:Loc Lang:Settings_TextBlock_NoCapacityHint_Text}">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Workforce.Capacity}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
 
                 </StackPanel>
             </GroupBox>

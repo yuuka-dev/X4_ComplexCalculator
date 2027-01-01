@@ -249,6 +249,8 @@ Settings_GroupBox_Station_Header;ステーション
 Settings_CheckBox_Headquarters_Content;本部
 Settings_TextBlock_ActualWorkforce_Text;現在の労働者数 = 
 Settings_CheckBox_AlwaysMaximun_Content;常に最大
+Settings_TextBlock_WorkforceLimit_Text;上限 {0:N0}（収容人数）
+Settings_TextBlock_NoCapacityHint_Text;居住モジュールを足すと設定できます
 Settings_GroupBox_Sector_Header;セクター
 Settings_TextBlock_Sunlight_Text;日光 =
 
