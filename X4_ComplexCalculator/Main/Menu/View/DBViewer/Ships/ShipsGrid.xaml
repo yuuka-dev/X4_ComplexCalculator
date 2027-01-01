@@ -77,7 +77,7 @@
                 VerticalScrollBarVisibility="Visible">
                 <ScrollViewer.Resources>
                     <!--  右側のスクロールバーを塗りつぶす  -->
-                    <Style TargetType="ScrollBar">
+                    <Style BasedOn="{StaticResource {x:Type ScrollBar}}" TargetType="ScrollBar">
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate>
@@ -250,7 +250,7 @@
 
             <DataGrid.Resources>
                 <!--  上段と横スクロールをあわせるためのビヘイビア  -->
-                <Style TargetType="ScrollViewer">
+                <Style BasedOn="{StaticResource {x:Type ScrollViewer}}" TargetType="ScrollViewer">
                     <Setter Property="x4bhv:HorizontalScrollSyncBehavior.SyncElement" Value="{Binding ElementName=HeaderScrollViewer}" />
                 </Style>
             </DataGrid.Resources>

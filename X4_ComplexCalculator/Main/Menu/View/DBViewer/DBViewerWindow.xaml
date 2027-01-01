@@ -18,6 +18,7 @@
     lex:LocalizeDictionary.DesignCulture="en-US"
     lex:ResxLocalizationProvider.DefaultAssembly="WPFLocalizeExtension"
     lex:ResxLocalizationProvider.DefaultDictionary="StringResources"
+    Style="{StaticResource DefaultWindowBackgroundStyle}"
     mc:Ignorable="d">
 
     <Grid>

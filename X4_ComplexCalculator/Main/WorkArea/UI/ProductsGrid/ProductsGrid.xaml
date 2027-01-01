@@ -228,7 +228,7 @@
             <x4cmn:MouseHoverEditCellColumn CanUserResize="False">
                 <!--  ヘッダのスタイル定義  -->
                 <DataGridTemplateColumn.HeaderStyle>
-                    <Style TargetType="DataGridColumnHeader">
+                    <Style BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" TargetType="DataGridColumnHeader">
                         <Setter Property="Padding" Value="0" />
                     </Style>
                 </DataGridTemplateColumn.HeaderStyle>

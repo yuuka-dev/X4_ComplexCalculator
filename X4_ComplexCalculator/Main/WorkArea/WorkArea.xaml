@@ -42,7 +42,7 @@
             <!--  タブ  -->
             <MenuItem Header="{lex:Loc Lang:PlanArea_Tab}" ItemsSource="{Binding VisiblityMenuItems}">
                 <MenuItem.ItemContainerStyle>
-                    <Style TargetType="{x:Type MenuItem}">
+                    <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="{x:Type MenuItem}">
                         <Setter Property="MenuItem.Header" Value="{Binding Title, Mode=OneTime}" />
                         <Setter Property="MenuItem.IsChecked" Value="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         <Setter Property="MenuItem.IsCheckable" Value="True" />

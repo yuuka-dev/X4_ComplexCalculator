@@ -6,7 +6,7 @@
     xmlns:src="clr-namespace:X4_ComplexCalculator_CustomControlLibrary.DataGridExtensions">
 
     <!--  Style for a filter check box. The check box is only visible when it's hovered, focused or has a value.  -->
-    <Style x:Key="{x:Static src:DataGridFilter.ColumnHeaderSearchCheckBoxStyleKey}" TargetType="CheckBox">
+    <Style x:Key="{x:Static src:DataGridFilter.ColumnHeaderSearchCheckBoxStyleKey}" BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="CheckBox">
         <Setter Property="IsThreeState" Value="True" />
         <Setter Property="Margin" Value="4,0,2,0" />
         <Style.Triggers>
@@ -23,7 +23,7 @@
     </Style>
 
     <!--  Style for the clear button in the filter text box  -->
-    <Style x:Key="{x:Static src:DataGridFilter.ColumnHeaderSearchTextBoxClearButtonStyleKey}" TargetType="Button">
+    <Style x:Key="{x:Static src:DataGridFilter.ColumnHeaderSearchTextBoxClearButtonStyleKey}" BasedOn="{StaticResource {x:Type Button}}" TargetType="Button">
         <Setter Property="Foreground" Value="LightGray" />
         <Setter Property="Template">
             <Setter.Value>
@@ -48,7 +48,7 @@
     </Style>
 
     <!--  Style for a filter text box. The text box is only visible when it's hovered, focused or has a value.  -->
-    <Style x:Key="{x:Static src:DataGridFilter.ColumnHeaderSearchTextBoxStyleKey}" TargetType="TextBox">
+    <Style x:Key="{x:Static src:DataGridFilter.ColumnHeaderSearchTextBoxStyleKey}" BasedOn="{StaticResource {x:Type TextBox}}" TargetType="TextBox">
         <Setter Property="MinWidth" Value="20" />
         <Setter Property="Margin" Value="4,0,2,0" />
         <Setter Property="Template">
@@ -171,7 +171,7 @@
         </DockPanel>
     </DataTemplate>
 
-    <Style x:Key="{x:Static behaviors:ExtendedStarSizeBehavior.ColumnHeaderGripperToolTipStyleKey}" TargetType="ToolTip">
+    <Style x:Key="{x:Static behaviors:ExtendedStarSizeBehavior.ColumnHeaderGripperToolTipStyleKey}" BasedOn="{StaticResource {x:Type ToolTip}}" TargetType="ToolTip">
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>

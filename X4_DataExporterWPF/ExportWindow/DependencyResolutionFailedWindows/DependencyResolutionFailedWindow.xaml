@@ -9,6 +9,7 @@
     Title="{lex:Loc Lang:DependencyResolutionFailedWindow_Title}"
     Width="800"
     Height="450"
+    Style="{DynamicResource DefaultWindowBackgroundStyle}"
     mc:Ignorable="d">
     <Grid Margin="5">
         <Grid.RowDefinitions>
@@ -30,7 +31,7 @@
             SelectionUnit="Cell">
 
             <DataGrid.ColumnHeaderStyle>
-                <Style TargetType="DataGridColumnHeader">
+                <Style BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" TargetType="DataGridColumnHeader">
                     <Setter Property="HorizontalContentAlignment" Value="Center" />
                 </Style>
             </DataGrid.ColumnHeaderStyle>

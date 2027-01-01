@@ -12,31 +12,32 @@
     Title="{lex:Loc Lang:DataExporter_Title}"
     Width="420"
     Height="Auto"
-    Background="WhiteSmoke"
     ResizeMode="NoResize"
     SizeToContent="Height"
+    Style="{DynamicResource DefaultWindowBackgroundStyle}"
     WindowStartupLocation="CenterOwner"
     mc:Ignorable="d">
-    <Window.Style>
-        <Style TargetType="Window">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding CanOperation.Value, Mode=OneWay}" Value="true">
-                    <Setter Property="Cursor" Value="Arrow" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding CanOperation.Value, Mode=OneWay}" Value="false">
-                    <Setter Property="Cursor" Value="Wait" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-    </Window.Style>
-
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Closing">
             <i:InvokeCommandAction Command="{Binding ClosingCommand, Mode=OneTime}" PassEventArgsToCommand="True" />
         </i:EventTrigger>
     </i:Interaction.Triggers>
 
-    <Grid>
+    <Grid Background="Transparent">
+
+        <!--  処理中は待ちのカーソルにする（窓の Style は，テーマの見た目に使う）  -->
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding CanOperation.Value, Mode=OneWay}" Value="true">
+                        <Setter Property="Cursor" Value="Arrow" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding CanOperation.Value, Mode=OneWay}" Value="false">
+                        <Setter Property="Cursor" Value="Wait" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
 
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -47,7 +48,7 @@
         <GroupBox
             Grid.Row="0"
             Margin="10"
-            BorderBrush="DarkGray"
+            BorderBrush="{DynamicResource LineBrush}"
             Header="{lex:Loc Lang:DataExporter_Input}">
             <StackPanel Orientation="Vertical">
                 <Grid>
@@ -66,7 +67,6 @@
                     <TextBox
                         Grid.Row="1"
                         Grid.Column="0"
-                        Background="WhiteSmoke"
                         IsReadOnly="True"
                         Text="{Binding InDirPath.Value}" />
 
@@ -94,7 +94,6 @@
                         Grid.Row="1"
                         Grid.Column="0"
                         Grid.ColumnSpan="2"
-                        Background="WhiteSmoke"
                         IsEnabled="{Binding CanOperation.Value, Mode=OneWay}"
                         ItemsSource="{Binding ConfigFolderPaths, Mode=OneTime}"
                         SelectedItem="{Binding SelectedConfigFolderPath.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
@@ -105,20 +104,19 @@
         <GroupBox
             Grid.Row="1"
             Margin="10"
-            BorderBrush="DarkGray"
+            BorderBrush="{DynamicResource LineBrush}"
             Header="{lex:Loc Lang:DataExporter_Output}">
             <StackPanel>
                 <Label Content="{lex:Loc Lang:DataExporter_Output_Language}" />
 
                 <ComboBox
-                    Background="WhiteSmoke"
                     DisplayMemberPath="Name"
                     IsEnabled="{Binding CanOperation.Value, Mode=OneWay}"
                     ItemsSource="{Binding Languages}"
                     SelectedItem="{Binding SelectedLanguage.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                 <GroupBox
-                    BorderBrush="DarkGray"
+                    BorderBrush="{DynamicResource LineBrush}"
                     Header="{lex:Loc Lang:DataExporter_ExportOption}"
                     IsEnabled="{Binding CanOperation.Value, Mode=OneWay}">
                     <StackPanel>

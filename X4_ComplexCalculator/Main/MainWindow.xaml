@@ -93,7 +93,7 @@
                     InputGestureText="Ctrl+I"
                     ItemsSource="{Binding Imports}">
                     <MenuItem.ItemContainerStyle>
-                        <Style TargetType="{x:Type MenuItem}">
+                        <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="{x:Type MenuItem}">
                             <Setter Property="MenuItem.Header">
                                 <Setter.Value>
                                     <MultiBinding Converter="{lex:TranslateConverter}" Mode="OneWay">
@@ -117,7 +117,7 @@
                     InputGestureText="Ctrl+E"
                     ItemsSource="{Binding Exports}">
                     <MenuItem.ItemContainerStyle>
-                        <Style TargetType="{x:Type MenuItem}">
+                        <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="{x:Type MenuItem}">
                             <Setter Property="MenuItem.Header">
                                 <Setter.Value>
                                     <MultiBinding Converter="{lex:TranslateConverter}" Mode="OneWay">
@@ -167,7 +167,7 @@
                     ItemsSource="{Binding Layouts}"
                     ToolBar.OverflowMode="Always">
                     <MenuItem.ItemContainerStyle>
-                        <Style TargetType="{x:Type MenuItem}">
+                        <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="{x:Type MenuItem}">
                             <Setter Property="MenuItem.Header" Value="{Binding LayoutName.Value}" />
                             <Setter Property="MenuItem.IsChecked" Value="{Binding IsChecked.Value, Mode=TwoWay}" />
                             <Setter Property="MenuItem.IsCheckable" Value="True" />
@@ -183,7 +183,7 @@
                 <!--  言語  -->
                 <MenuItem Header="{lex:Loc Lang:MainWindow_Menu_Language_Title}" ItemsSource="{Binding Languages, Mode=OneTime}">
                     <MenuItem.ItemContainerStyle>
-                        <Style TargetType="{x:Type MenuItem}">
+                        <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="{x:Type MenuItem}">
                             <Setter Property="MenuItem.Header" Value="{Binding CultureInfo.NativeName, Mode=OneTime}" />
                             <Setter Property="MenuItem.IsChecked" Value="{Binding IsChecked.Value, Mode=TwoWay}" />
                             <Setter Property="MenuItem.IsCheckable" Value="{Binding IsCheckable.Value, Mode=OneWay}" />
@@ -194,7 +194,7 @@
                 <!--  テーマ（押しても印は自分では変えないので，IsCheckable は付けない）  -->
                 <MenuItem Header="{lex:Loc Lang:MainWindow_Menu_Theme_Title}" ItemsSource="{Binding Themes, Mode=OneTime}">
                     <MenuItem.ItemContainerStyle>
-                        <Style TargetType="{x:Type MenuItem}">
+                        <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="{x:Type MenuItem}">
                             <Setter Property="MenuItem.Header">
                                 <Setter.Value>
                                     <MultiBinding Converter="{lex:TranslateConverter}" Mode="OneWay">

@@ -13,20 +13,8 @@
                 <!--  テーマの色と，アプリ全体の資源  -->
                 <ResourceDictionary Source="/X4_ComplexCalculator;component/Themes/Controls.xaml" />
 
-                <!--  DataGrid用の定義読み込み  -->
-                <ResourceDictionary Source="/X4_ComplexCalculator;component/Themes/DataGridThemes.xaml" />
-
-                <!--  Window用の定義読み込み  -->
-                <ResourceDictionary Source="/X4_ComplexCalculator;component/Themes/WindowThemes.xaml" />
-
-                <!--  ListView用の定義読み込み  -->
-                <ResourceDictionary Source="/X4_ComplexCalculator;component/Themes/ListViewThemes.xaml" />
-
                 <!--  MenuItem用の定義読み込み  -->
                 <ResourceDictionary Source="/X4_ComplexCalculator;component/Themes/MenuItemThemes.xaml" />
-
-                <!--  その他用の定義読み込み  -->
-                <ResourceDictionary Source="/X4_ComplexCalculator;component/Themes/OtherThemes.xaml" />
 
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

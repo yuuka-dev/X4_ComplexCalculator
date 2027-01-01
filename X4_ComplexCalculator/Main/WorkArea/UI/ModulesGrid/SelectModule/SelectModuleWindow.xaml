@@ -156,7 +156,7 @@
                                     SelectionMode="{Binding ModuleListSelectionMode}"
                                     VirtualizingPanel.IsVirtualizing="False">
                                     <ListBox.ItemContainerStyle>
-                                        <Style TargetType="ListBoxItem">
+                                        <Style BasedOn="{StaticResource {x:Type ListBoxItem}}" TargetType="ListBoxItem">
                                             <Setter Property="IsSelected" Value="{Binding IsChecked}" />
                                         </Style>
                                     </ListBox.ItemContainerStyle>

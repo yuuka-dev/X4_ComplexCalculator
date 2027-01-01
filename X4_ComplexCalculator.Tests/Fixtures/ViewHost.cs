@@ -23,6 +23,8 @@ internal sealed class ViewHost : IDisposable
             Top = -32000,
             ShowActivated = false,
             ShowInTaskbar = false,
+            // 製品の窓と同じ地・字の色・フォントにする
+            Style = (Style)Application.Current.FindResource("DefaultWindowBackgroundStyle"),
         };
         Window.Show();
         Flush();
