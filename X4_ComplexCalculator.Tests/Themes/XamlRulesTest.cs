@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Windows.Media;
 using X4_ComplexCalculator.Tests.Fixtures;
+using X4_ComplexCalculator.Themes;
 using Xunit;
 
 namespace X4_ComplexCalculator.Tests.Themes;
@@ -52,6 +54,12 @@ public sealed class XamlRulesTest
             // ProgressBar は，MainWindow で隠すためだけのスタイルがあるので含めない
             foreach (Match match in Regex.Matches(text, @"<Style\s[^>]*>", RegexOptions.Singleline))
             {
+                // ライブラリの鍵付きのスタイルは，BasedOn がアプリの見た目に届かないので，色を直に指定している
+                if (file.StartsWith("X4_ComplexCalculator_CustomControlLibrary/", StringComparison.Ordinal) && match.Value.Contains("x:Static"))
+                {
+                    continue;
+                }
+
                 var isTarget = Regex.IsMatch(match.Value, $@"TargetType=""(\{{x:Type )?({types})\}}?""");
                 if (isTarget && !match.Value.Contains("BasedOn") && !file.EndsWith("Controls.xaml", StringComparison.Ordinal)
                     && !match.Value.Contains("x:Key=\"CircleButton\""))
@@ -63,6 +71,56 @@ public sealed class XamlRulesTest
 
         Assert.True(missing.Count == 0, string.Join(Environment.NewLine, missing));
     }
+
+
+    [Fact]
+    public void Colors_AreOnlyInThemeFiles()
+    {
+        var names = typeof(Colors).GetProperties()
+            .Select(x => x.Name)
+            .Where(x => x != nameof(Colors.Transparent))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var found = new List<string>();
+        foreach (var (file, text) in Sources().Where(x => !IsThemeFile(x.File)))
+        {
+            // #rgb，#argb，#rrggbb，#aarrggbb
+            foreach (Match match in Regex.Matches(text, @"(?<!&)#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3,4})(?![0-9A-Za-z_])"))
+            {
+                found.Add($"{file}: {match.Value}");
+            }
+
+            // 属性の値，または要素の中身が，丸ごと色の名前
+            foreach (Match match in Regex.Matches(text, @"=""(?<name>[A-Za-z]+)""|>\s*(?<name>[A-Za-z]+)\s*<"))
+            {
+                var name = match.Groups["name"].Value;
+                if (names.Contains(name))
+                {
+                    found.Add($"{file}: {name}");
+                }
+            }
+        }
+
+        Assert.True(found.Count == 0, string.Join(Environment.NewLine, found));
+    }
+
+
+    [Fact]
+    public void Xaml_ReferencesColorsDynamically()
+    {
+        Assert.Empty(Sources().Where(x => Regex.IsMatch(x.Text, @"\{StaticResource\s+(ResourceKey=)?\w+Brush\}") && !x.File.EndsWith("Generic.xaml", StringComparison.Ordinal)).Select(x => x.File));
+    }
+
+
+    [Fact]
+    public void Xaml_DoesNotUseSystemColors()
+    {
+        Assert.Empty(Sources().Where(x => x.Text.Contains("SystemColors.")).Select(x => x.File));
+    }
+
+
+    private static bool IsThemeFile(string file) =>
+        AppTheme.All.Any(x => file == $"X4_ComplexCalculator/Themes/{x.ResourceName}.xaml");
 
 
     /// <summary>

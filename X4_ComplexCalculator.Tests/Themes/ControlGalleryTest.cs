@@ -1,5 +1,12 @@
 ﻿using System;
 using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using X4_ComplexCalculator.Common.Controls.DataGridFilter.List;
+using X4_ComplexCalculator.Common.Controls.DataGridFilter.MultiList;
+using X4_ComplexCalculator.Common.Controls.DataGridFilter.Numerical;
+using X4_ComplexCalculator.Common.Controls.DataGridFilter.Text;
 using X4_ComplexCalculator.Tests.Fixtures;
 using X4_ComplexCalculator.Themes;
 using Xunit;
@@ -57,4 +64,56 @@ public sealed class ControlGalleryTest
             AppTheme.Apply(AppTheme.Default);
         }
     });
+
+
+    /// <summary>
+    /// 列の絞り込みのポップアップの中身．ポップアップは開かず，中身を取り出して画面の外の窓に載せる
+    /// </summary>
+    [Theory]
+    [InlineData("dark")]
+    [InlineData("white")]
+    [InlineData("menhera-pink")]
+    [InlineData("jirai")]
+    public void FilterPopups_UseOnlyThemeColors(string id) => Sta.Run(() =>
+    {
+        try
+        {
+            AppTheme.Apply(AppTheme.Find(id));
+            var panel = new StackPanel { Orientation = Orientation.Horizontal };
+            panel.Children.Add(TakePopupContent(new TextFilter(), "Popup"));
+            panel.Children.Add(TakePopupContent(new NumericalFilter(), "PART_Popup"));
+            panel.Children.Add(TakePopupContent(new ListFilter(), "Popup"));
+            panel.Children.Add(TakePopupContent(new MultiListFilter(), "Popup"));
+            using var host = new ViewHost(panel, 900, 420);
+            host.Flush();
+
+            WindowShot.Save(panel, $"filter-popups-{id}");
+
+            var leaks = ThemeLeaks.Find(panel);
+            Assert.True(leaks.Count == 0, string.Join(Environment.NewLine, leaks));
+            if (id is "dark" or "jirai")
+            {
+                Assert.Empty(LightBlocks.Find(panel));
+            }
+        }
+        finally
+        {
+            AppTheme.Apply(AppTheme.Default);
+        }
+    });
+
+
+    private static FrameworkElement TakePopupContent(Control filter, string popupName)
+    {
+        filter.ApplyTemplate();
+
+        // テンプレートの中の名前は，一度配置してから引く
+        filter.Measure(new Size(100, 100));
+        var popup = (Popup)filter.Template.FindName(popupName, filter);
+        var content = (FrameworkElement)popup.Child;
+        popup.Child = null;
+        content.VerticalAlignment = VerticalAlignment.Top;
+        content.Margin = new Thickness(4);
+        return content;
+    }
 }

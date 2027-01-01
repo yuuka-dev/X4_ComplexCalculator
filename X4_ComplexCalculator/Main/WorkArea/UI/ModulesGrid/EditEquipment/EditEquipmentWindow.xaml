@@ -180,10 +180,10 @@
                     <GroupStyle>
                         <GroupStyle.HeaderTemplate>
                             <DataTemplate>
-                                <StackPanel Background="Aqua">
+                                <StackPanel Background="{DynamicResource Card2Brush}">
                                     <TextBlock
                                         FontWeight="Bold"
-                                        Foreground="Black"
+                                        Foreground="{DynamicResource TextBrush}"
                                         Text="{Binding Items.CurrentItem.RaceName}" />
                                 </StackPanel>
                             </DataTemplate>

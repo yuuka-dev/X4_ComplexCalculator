@@ -22,12 +22,10 @@
     <Grid>
 
         <Grid.Resources>
-            <SolidColorBrush x:Key="HeaderBackground" Color="Aqua" />
-
             <!--  Gridのヘッダー  -->
             <Style x:Key="HeaderStyle" TargetType="Border">
-                <Setter Property="BorderBrush" Value="Black" />
-                <Setter Property="Background" Value="{StaticResource HeaderBackground}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                <Setter Property="Background" Value="{DynamicResource Card2Brush}" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="BorderThickness" Value="0,0,0.5,0.5" />
                 <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -81,7 +79,7 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate>
-                                    <Grid Background="{TemplateBinding ContentControl.Background}" />
+                                    <Grid Background="{DynamicResource Card2Brush}" />
                                 </ControlTemplate>
                             </Setter.Value>
                         </Setter>

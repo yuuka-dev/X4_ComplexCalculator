@@ -9,6 +9,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:dgx="clr-namespace:X4_ComplexCalculator_CustomControlLibrary.DataGridExtensions;assembly=X4_ComplexCalculator_CustomControlLibrary"
+    xmlns:dgxb="clr-namespace:X4_ComplexCalculator_CustomControlLibrary.DataGridExtensions.Behaviors;assembly=X4_ComplexCalculator_CustomControlLibrary"
     xmlns:inline="clr-namespace:CustomControlLibrary.DataGridInline;assembly=X4_ComplexCalculator_CustomControlLibrary"
     xmlns:listfilter="clr-namespace:X4_ComplexCalculator.Common.Controls.DataGridFilter.List"
     xmlns:multilistfilter="clr-namespace:X4_ComplexCalculator.Common.Controls.DataGridFilter.MultiList"
@@ -19,7 +20,8 @@
     xmlns:x4ccrtl="clr-namespace:X4_ComplexCalculator_CustomControlLibrary;assembly=X4_ComplexCalculator_CustomControlLibrary"
     xmlns:x4cvt="clr-namespace:X4_ComplexCalculator.Common.ValueConverter"
     xmlns:x4enum="clr-namespace:X4_ComplexCalculator.Common.EditStatus"
-    xmlns:x4loc="clr-namespace:X4_ComplexCalculator.Common.Localize">
+    xmlns:x4loc="clr-namespace:X4_ComplexCalculator.Common.Localize"
+    xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit">
 
     <ResourceDictionary.MergedDictionaries>
         <!--  いまのテーマの色  -->
@@ -1432,6 +1434,366 @@
     <!--  型に付く見た目は派生した型には付かないので，同じ見た目を付け直す  -->
     <Style BasedOn="{StaticResource {x:Type DataGrid}}" TargetType="{x:Type x4ccrtl:ClearSortOrderDataGrid}" />
     <Style BasedOn="{StaticResource {x:Type ListView}}" TargetType="{x:Type inline:InlineListView}" />
+
+
+    <!--  ===== Extended WPF Toolkit の部品 =====  -->
+    <!--  部品が探す名前（PART_TextBox など）は，変えない  -->
+
+    <!--  数値の欄の上下の小さいボタン  -->
+    <Style x:Key="SpinnerButton" TargetType="{x:Type RepeatButton}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Border
+                        x:Name="Frame"
+                        Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="1,0,0,0"
+                        SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Card2Brush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Frame" Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type xctk:ButtonSpinner}">
+        <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type xctk:ButtonSpinner}">
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="3"
+                        SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition x:Name="FirstColumn" Width="*" />
+                                <ColumnDefinition x:Name="SecondColumn" Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter
+                                x:Name="Content"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Focusable="False" />
+                            <Grid x:Name="Buttons" Grid.Column="1" Width="16">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <RepeatButton x:Name="PART_IncreaseButton" Style="{StaticResource SpinnerButton}">
+                                    <Path Data="M 0,4 L 4,0 L 8,4 Z" Fill="{DynamicResource MutedBrush}" />
+                                </RepeatButton>
+                                <RepeatButton x:Name="PART_DecreaseButton" Grid.Row="1" Style="{StaticResource SpinnerButton}">
+                                    <Path Data="M 0,0 L 4,4 L 8,0 Z" Fill="{DynamicResource MutedBrush}" />
+                                </RepeatButton>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ShowButtonSpinner" Value="False">
+                            <Setter TargetName="Buttons" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ButtonSpinnerLocation" Value="Left">
+                            <Setter TargetName="FirstColumn" Property="Width" Value="Auto" />
+                            <Setter TargetName="SecondColumn" Property="Width" Value="*" />
+                            <Setter TargetName="Content" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="Buttons" Property="Grid.Column" Value="0" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  数値の欄（3 種で同じ見た目）  -->
+    <ControlTemplate x:Key="UpDownTemplate" TargetType="{x:Type Control}">
+        <xctk:ButtonSpinner
+            x:Name="PART_Spinner"
+            AllowSpin="{Binding AllowSpin, RelativeSource={RelativeSource TemplatedParent}}"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            ButtonSpinnerLocation="{Binding ButtonSpinnerLocation, RelativeSource={RelativeSource TemplatedParent}}"
+            HorizontalContentAlignment="Stretch"
+            IsTabStop="False"
+            ShowButtonSpinner="{Binding ShowButtonSpinner, RelativeSource={RelativeSource TemplatedParent}}"
+            VerticalContentAlignment="Stretch">
+            <xctk:WatermarkTextBox
+                x:Name="PART_TextBox"
+                MinWidth="20"
+                Padding="{TemplateBinding Padding}"
+                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                AutoMoveFocus="{Binding AutoMoveFocus, RelativeSource={RelativeSource TemplatedParent}}"
+                AutoSelectBehavior="{Binding AutoSelectBehavior, RelativeSource={RelativeSource TemplatedParent}}"
+                Background="Transparent"
+                BorderThickness="0"
+                ContextMenu="{TemplateBinding ContextMenu}"
+                Foreground="{TemplateBinding Foreground}"
+                IsTabStop="True"
+                MaxLength="{Binding MaxLength, RelativeSource={RelativeSource TemplatedParent}}"
+                TabIndex="{TemplateBinding TabIndex}"
+                TextAlignment="{Binding TextAlignment, RelativeSource={RelativeSource TemplatedParent}}"
+                Watermark="{Binding Watermark, RelativeSource={RelativeSource TemplatedParent}}" />
+        </xctk:ButtonSpinner>
+        <ControlTemplate.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsReadOnly, RelativeSource={RelativeSource Self}}" Value="False" />
+                    <Condition Binding="{Binding AllowTextInput, RelativeSource={RelativeSource Self}}" Value="False" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="PART_TextBox" Property="IsReadOnly" Value="True" />
+            </MultiDataTrigger>
+            <DataTrigger Binding="{Binding IsReadOnly, RelativeSource={RelativeSource Self}}" Value="True">
+                <Setter TargetName="PART_TextBox" Property="IsReadOnly" Value="True" />
+            </DataTrigger>
+            <Trigger Property="IsFocused" Value="True">
+                <Setter TargetName="PART_TextBox" Property="FocusManager.FocusedElement" Value="{Binding ElementName=PART_TextBox}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="PART_Spinner" Property="Opacity" Value="0.5" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style TargetType="{x:Type xctk:LongUpDown}">
+        <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template" Value="{StaticResource UpDownTemplate}" />
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type xctk:DoubleUpDown}">
+        <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template" Value="{StaticResource UpDownTemplate}" />
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type xctk:IntegerUpDown}">
+        <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template" Value="{StaticResource UpDownTemplate}" />
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  透かしの字を持つ欄．見た目は TextBox と同じ  -->
+    <Style BasedOn="{StaticResource {x:Type TextBox}}" TargetType="{x:Type xctk:WatermarkTextBox}">
+        <Setter Property="WatermarkTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <ContentControl
+                        Content="{Binding}"
+                        Focusable="False"
+                        Foreground="{DynamicResource MutedBrush}" />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type xctk:WatermarkTextBox}">
+                    <Border
+                        x:Name="Frame"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="3"
+                        SnapsToDevicePixels="True">
+                        <Grid>
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            <ContentPresenter
+                                x:Name="PART_WatermarkHost"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Watermark}"
+                                ContentTemplate="{TemplateBinding WatermarkTemplate}"
+                                IsHitTestVisible="False"
+                                Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="KeepWatermarkOnGotFocus" Value="False" />
+                                <Condition Property="IsFocused" Value="False" />
+                                <Condition Property="Text" Value="" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_WatermarkHost" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="KeepWatermarkOnGotFocus" Value="True" />
+                                <Condition Property="Text" Value="" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_WatermarkHost" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Frame" Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  チェックの付いた一覧の項目  -->
+    <Style TargetType="{x:Type xctk:SelectorItem}">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Padding" Value="4,1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type xctk:SelectorItem}">
+                    <Border x:Name="_background" Background="Transparent" SnapsToDevicePixels="True">
+                        <CheckBox
+                            x:Name="_checkBox"
+                            Margin="{TemplateBinding Padding}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Foreground="{TemplateBinding Foreground}"
+                            IsChecked="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ContentControl
+                                Content="{TemplateBinding Content}"
+                                ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                Focusable="False"
+                                Foreground="{TemplateBinding Foreground}" />
+                        </CheckBox>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="_background" Property="Background" Value="{DynamicResource Card2Brush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="_background" Property="Background" Value="{DynamicResource Card2Brush}" />
+                            <Setter TargetName="_checkBox" Property="FocusManager.FocusedElement" Value="{Binding ElementName=_checkBox}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style BasedOn="{StaticResource {x:Type xctk:SelectorItem}}" TargetType="{x:Type xctk:SelectAllSelectorItem}" />
+
+    <Style TargetType="{x:Type xctk:CheckListBox}">
+        <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type xctk:CheckListBox}">
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        SnapsToDevicePixels="True">
+                        <ScrollViewer
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                            VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+                            <StackPanel>
+                                <xctk:SelectAllSelectorItem
+                                    x:Name="PART_SelectAllSelectorItem"
+                                    Content="{TemplateBinding SelectAllContent}"
+                                    Visibility="{Binding IsSelectAllActive, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Bool2VisiblityConverter}}" />
+                                <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  読み込み中の覆い（中の 1 ピクセルの白い縁は，部品の既定のテンプレートに直に書かれている）  -->
+    <Style TargetType="{x:Type xctk:BusyIndicator}">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="OverlayStyle">
+            <Setter.Value>
+                <Style TargetType="{x:Type Rectangle}">
+                    <Setter Property="Fill" Value="{DynamicResource BgBrush}" />
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
+    <!--  ライブラリの絞り込みのチェックと吹き出し．ライブラリのテーマ辞書からはアプリの見た目を基にできないので，同じ鍵で置き換える  -->
+    <Style
+        x:Key="{x:Static dgx:DataGridFilter.ColumnHeaderSearchCheckBoxStyleKey}"
+        BasedOn="{StaticResource {x:Type CheckBox}}"
+        TargetType="{x:Type CheckBox}">
+        <Setter Property="IsThreeState" Value="True" />
+        <Setter Property="Margin" Value="4,0,2,0" />
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="{x:Null}">
+                <Setter Property="Opacity" Value="0" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="IsFocused" Value="True">
+                <Setter Property="Opacity" Value="1" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style
+        x:Key="{x:Static dgxb:ExtendedStarSizeBehavior.ColumnHeaderGripperToolTipStyleKey}"
+        BasedOn="{StaticResource {x:Type ToolTip}}"
+        TargetType="{x:Type ToolTip}">
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock>
+                        <Run Text="+Ctrl =&gt; Apply star sizes to right columns" /><LineBreak /><Run Text="+Shift =&gt; Extend beyond available size" />
+                    </TextBlock>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
 
     <!--  ===== 画面が鍵で引くスタイル =====  -->

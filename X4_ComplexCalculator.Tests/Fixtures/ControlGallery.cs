@@ -2,6 +2,10 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using CustomControlLibrary.DataGridInline;
+using X4_ComplexCalculator_CustomControlLibrary;
+using X4_ComplexCalculator_CustomControlLibrary.DataGridExtensions;
+using Xceed.Wpf.Toolkit;
 
 namespace X4_ComplexCalculator.Tests.Fixtures;
 
@@ -106,6 +110,42 @@ internal static class ControlGallery
         };
 
         Add(columns[3], scroll);
+
+        // 他所の部品: 3 列目の下と 4 列目
+        var sortGrid = new ClearSortOrderDataGrid
+        {
+            Height = 110,
+            Style = Find("DefaultDataGridStyle"),
+            ItemsSource = Rows(3),
+        };
+        DataGridFilter.SetIsAutoFilterEnabled(sortGrid, true);
+        var filtered = new DataGridTextColumn { Header = "名前", Binding = new Binding(nameof(Row.Name)), Width = 130 };
+        DataGridFilterColumn.SetTemplate(filtered, (ControlTemplate)Application.Current.FindResource("DataGridColumnTextFilter"));
+        sortGrid.Columns.Add(filtered);
+        sortGrid.Columns.Add(new DataGridTextColumn { Header = "数", Binding = new Binding(nameof(Row.Count)), Width = 110 });
+
+        var inline = new InlineListView
+        {
+            Height = 100,
+            ItemsSource = Rows(3),
+            View = GridViewOf(),
+            Style = Find("DefaultListView"),
+        };
+
+        Add(columns[2], sortGrid, inline);
+
+        var checkList = new CheckListBox { Height = 100, ItemsSource = new[] { "項目 1", "項目 2", "項目 3" }, IsSelectAllActive = true, SelectAllContent = "すべて選ぶ" };
+        checkList.SelectedItems.Add("項目 2");
+
+        Add(columns[3],
+            new LongUpDown { Value = 5 },
+            new DoubleUpDown { Value = 1.5 },
+            new IntegerUpDown { Value = 10, IsEnabled = false },
+            new WatermarkTextBox { Watermark = "透かしの字" },
+            new ClearableWaterMarkTextBox { Watermark = "消せる欄の透かし" },
+            new ClearableWaterMarkTextBox { Text = "消せる欄の字" },
+            new CrossButton { Width = 14, Height = 14, HorizontalAlignment = HorizontalAlignment.Left },
+            checkList);
 
         var root = new Grid();
         for (var i = 0; i < columns.Length; i++)

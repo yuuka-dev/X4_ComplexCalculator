@@ -10,7 +10,6 @@
     xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
     d:DesignHeight="450"
     d:DesignWidth="800"
-    Background="White"
     mc:Ignorable="d">
 
     <ScrollViewer HorizontalScrollBarVisibility="Auto">
@@ -18,7 +17,7 @@
 
             <GroupBox
                 Margin="5"
-                BorderBrush="Gray"
+                BorderBrush="{DynamicResource LineBrush}"
                 Header="{lex:Loc Lang:Settings_GroupBox_Station_Header}">
                 <StackPanel Margin="5">
                     <CheckBox
@@ -66,7 +65,7 @@
 
             <GroupBox
                 Margin="5"
-                BorderBrush="Gray"
+                BorderBrush="{DynamicResource LineBrush}"
                 Header="{lex:Loc Lang:Settings_GroupBox_Sector_Header}">
                 <StackPanel Margin="5">
                     <StackPanel Orientation="Horizontal">
