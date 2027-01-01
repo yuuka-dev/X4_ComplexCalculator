@@ -173,6 +173,71 @@ public sealed class MainViewTest : IDisposable
     });
 
 
+    /// <summary>
+    /// 右のタブを替えて戻っても，表の並べ替えが残る（タブの中身を作り直していない）
+    /// </summary>
+    [Fact]
+    public void SwitchingRightTabs_KeepsSortOrder() => Sta.Run(() =>
+    {
+        using var screen = new Screen();
+        screen.Open(SavePlan("alpha", (SyntheticDb.ModPlate, 3), (SyntheticDb.ModHab, 1), (SyntheticDb.ModEnergy, 1)));
+        var area = screen.WorkAreaOf(screen.Vm.ActiveContent!);
+        var tabs = (TabControl)area.FindName("RightTabs");
+        var grid = Tree.Descendants<DataGrid>(Tree.Descendants<ProductsGrid>(area).Single()).First();
+        var column = grid.Columns.Single(x => x.SortMemberPath == "Ware.Name");
+        var before = Wares(grid);
+
+        column.SortDirection = ListSortDirection.Descending;
+        grid.Items.SortDescriptions.Clear();
+        grid.Items.SortDescriptions.Add(new SortDescription(column.SortMemberPath, ListSortDirection.Descending));
+        screen.Flush();
+        var sorted = Wares(grid);
+        Assert.NotEqual(before, sorted);
+
+        tabs.SelectedIndex = 1;
+        screen.Flush();
+        Assert.False(grid.IsVisible);
+        tabs.SelectedIndex = 0;
+        screen.Flush();
+
+        Assert.Same(grid, Tree.Descendants<DataGrid>(Tree.Descendants<ProductsGrid>(area).Single()).First());
+        Assert.Equal(ListSortDirection.Descending, column.SortDirection);
+        Assert.Equal(sorted, Wares(grid));
+    });
+
+
+    /// <summary>
+    /// 計画を閉じても，全部の計画で共有する列の幅と右のタブは変わらない
+    /// </summary>
+    [Theory]
+    [InlineData(true)]      // 見ている計画を閉じる
+    [InlineData(false)]     // 見ていない計画を閉じる
+    public void ClosingPlan_KeepsSharedLayout(bool closeActive) => Sta.Run(() =>
+    {
+        using var screen = new Screen();
+        screen.Vm.CreateNewCommand.Execute(null);
+        screen.Vm.CreateNewCommand.Execute(null);
+        screen.Vm.CreateNewCommand.Execute(null);
+        screen.Activate(screen.Vm.Documents[0]);
+        var layout = screen.Vm.ActiveContent!.Layout;
+        layout.LeftWidth = new GridLength(700);
+        layout.RightTabIndex = 2;
+        screen.Flush();
+
+        // 閉じたあとに見える計画の画面は，まだ作られていないこともある
+        screen.MessageBox.Choice = 1;
+        screen.Vm.ClosePlanCommand.Execute(screen.Vm.Documents[closeActive ? 0 : 2]);
+        screen.Flush();
+
+        Assert.Equal(2, screen.Vm.Documents.Count);
+        Assert.Equal(700, layout.LeftWidth.Value);
+        Assert.Equal(2, layout.RightTabIndex);
+        var area = screen.WorkAreaOf(screen.Vm.ActiveContent!);
+        Assert.Equal(700, LeftColumn(area).ActualWidth);
+        Assert.Equal(2, ((TabControl)area.FindName("RightTabs")).SelectedIndex);
+    });
+
+
     [Fact]
     public void OpeningMoreFiles_KeepsViewsOfOpenPlans() => Sta.Run(() =>
     {
@@ -529,6 +594,12 @@ public sealed class MainViewTest : IDisposable
         PlanFiles.Save(path, modules.Length == 0 ? new[] { (SyntheticDb.ModPlate, 1L) } : modules);
         return path;
     }
+
+
+    /// <summary>
+    /// 表の行の順（品目の ID）
+    /// </summary>
+    private static string[] Wares(DataGrid grid) => grid.Items.Cast<ProductsGridItem>().Select(x => x.Ware.ID).ToArray();
 
 
     private static string Text(FrameworkElement area, string name) => ((TextBlock)area.FindName(name)).Text;

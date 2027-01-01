@@ -16,8 +16,14 @@ internal static class LightBlocks
     /// <summary>
     /// 12 × 12 ピクセルの升目のうち，全部のピクセルの相対輝度（WCAG）が 0.60 以上のものを返す
     /// </summary>
+    /// <exception cref="InvalidOperationException">渡した部品が見えていない（何も描かれず，「明るい升目なし」になるため）</exception>
     public static IReadOnlyList<Int32Rect> Find(FrameworkElement element)
     {
+        if (!element.IsVisible)
+        {
+            throw new InvalidOperationException($"見えていない部品は調べられません: {element.GetType().Name}");
+        }
+
         var bitmap = WindowShot.Render(element);
         var stride = bitmap.PixelWidth * 4;
         var pixels = new byte[stride * bitmap.PixelHeight];

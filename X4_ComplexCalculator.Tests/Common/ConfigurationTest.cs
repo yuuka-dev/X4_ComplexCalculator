@@ -55,13 +55,8 @@ public sealed class ConfigurationTest : IDisposable
     [Fact]
     public void Configuration_WithoutCheckUpdateKey_IsValid()
     {
-        const string JSON = @"{
-  ""AppSettings"": {
-    ""X4DBPath"": "".\\db\\x4.db"",
-    ""CommonDBPath"": "".\\db\\common.db"",
-    ""Language"": ""ja-JP""
-  }
-}";
+        // 修復の書き出し（字下げした形）と違う，1 行に詰めた形にする．書き直されると字面が変わるので分かる
+        const string JSON = @"{""AppSettings"":{""X4DBPath"":"".\\db\\x4.db"",""CommonDBPath"":"".\\db\\common.db"",""Language"":""ja-JP""}}";
         File.WriteAllText(_path, JSON);
 
         var configuration = new Configuration(_path);

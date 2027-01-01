@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Windows;
 using System.Windows.Media;
 using X4_ComplexCalculator.Tests.Fixtures;
 using X4_ComplexCalculator.Themes;
@@ -46,8 +47,12 @@ public sealed class XamlRulesTest
     [Fact]
     public void LocalStyles_KeepTheAppStyle()
     {
-        const string types = "Button|ToggleButton|CheckBox|TextBox|ComboBox|Label|MenuItem|ListBoxItem|ListViewItem|" +
-                             "DataGridColumnHeader|DataGridCell|ScrollViewer|ScrollBar|ToolTip|RadioButton|TabControl|TabItem|GridSplitter|ProgressBar";
+        // 型の一覧は手で並べず，App の資源（Controls.xaml）で型に付く見た目を持つ型から作る
+        var names = TypesWithImplicitStyle();
+        Assert.Contains("Button", names);
+        Assert.Contains("DataGridRow", names);
+        var types = string.Join("|", names.Select(Regex.Escape));
+
         var missing = new List<string>();
         foreach (var (file, text) in Sources())
         {
@@ -59,7 +64,7 @@ public sealed class XamlRulesTest
                     continue;
                 }
 
-                var isTarget = Regex.IsMatch(match.Value, $@"TargetType=""(\{{x:Type )?({types})\}}?""");
+                var isTarget = Regex.IsMatch(match.Value, $@"TargetType=""(\{{x:Type\s+)?(\w+:)?({types})\}}?""");
                 if (isTarget && !match.Value.Contains("BasedOn") && !file.EndsWith("Controls.xaml", StringComparison.Ordinal)
                     && !match.Value.Contains("x:Key=\"CircleButton\""))
                 {
@@ -107,7 +112,7 @@ public sealed class XamlRulesTest
     [Fact]
     public void Xaml_ReferencesColorsDynamically()
     {
-        Assert.Empty(Sources().Where(x => Regex.IsMatch(x.Text, @"\{StaticResource\s+(ResourceKey=)?\w+Brush\}") && !x.File.EndsWith("Generic.xaml", StringComparison.Ordinal)).Select(x => x.File));
+        Assert.Empty(Sources().Where(x => Regex.IsMatch(x.Text, @"\{StaticResource\s+(ResourceKey=)?\w+Brush\}")).Select(x => x.File));
     }
 
 
@@ -149,21 +154,49 @@ public sealed class XamlRulesTest
     /// <summary>
     /// 製品の XAML の名前と，コメントを除いた中身
     /// </summary>
-    private static IEnumerable<(string File, string Text)> Sources()
+    /// <remarks>
+    /// 1 件も見つからないフォルダがあれば落とす（何も調べずに，決まりのテストが通ってしまわないように）
+    /// </remarks>
+    private static IReadOnlyList<(string File, string Text)> Sources()
     {
+        var sources = new List<(string File, string Text)>();
         foreach (var folder in _folders)
         {
             var root = Path.Combine(RepositoryPaths.Root, folder);
-            foreach (var path in Directory.EnumerateFiles(root, "*.xaml", SearchOption.AllDirectories))
-            {
-                var relative = Path.GetRelativePath(RepositoryPaths.Root, path).Replace('\\', '/');
-                if (relative.Contains("/bin/") || relative.Contains("/obj/"))
-                {
-                    continue;
-                }
+            var found = Directory.EnumerateFiles(root, "*.xaml", SearchOption.AllDirectories)
+                .Select(x => (Path: x, Relative: Path.GetRelativePath(RepositoryPaths.Root, x).Replace('\\', '/')))
+                .Where(x => !x.Relative.Contains("/bin/") && !x.Relative.Contains("/obj/"))
+                .Select(x => (x.Relative, Regex.Replace(File.ReadAllText(x.Path), "<!--.*?-->", "", RegexOptions.Singleline)))
+                .ToArray();
 
-                yield return (relative, Regex.Replace(File.ReadAllText(path), "<!--.*?-->", "", RegexOptions.Singleline));
+            Assert.NotEmpty(found);
+            sources.AddRange(found);
+        }
+
+        return sources;
+    }
+
+
+    /// <summary>
+    /// App の資源で，型に付く見た目を持つ型の名前
+    /// </summary>
+    private static IReadOnlyList<string> TypesWithImplicitStyle() =>
+        Sta.Run(() => ImplicitStyleTypes(Application.Current.Resources).Distinct().ToArray());
+
+
+    private static IEnumerable<string> ImplicitStyleTypes(ResourceDictionary dictionary)
+    {
+        foreach (var key in dictionary.Keys)
+        {
+            if (key is Type type && dictionary[key] is Style)
+            {
+                yield return type.Name;
             }
+        }
+
+        foreach (var name in dictionary.MergedDictionaries.SelectMany(ImplicitStyleTypes))
+        {
+            yield return name;
         }
     }
 }

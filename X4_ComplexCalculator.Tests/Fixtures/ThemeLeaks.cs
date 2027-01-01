@@ -19,8 +19,14 @@ internal static class ThemeLeaks
     /// <summary>
     /// テーマの外の色を「要素の型の並び: プロパティ = 色」の形で返す
     /// </summary>
+    /// <exception cref="InvalidOperationException">渡した部品が見えていない（何も調べずに「漏れなし」にしないため）</exception>
     public static IReadOnlyList<string> Find(FrameworkElement root)
     {
+        if (!root.IsVisible)
+        {
+            throw new InvalidOperationException($"見えていない部品は調べられません: {root.GetType().Name}");
+        }
+
         var colors = AppTheme.Load(AppTheme.Current).Values
             .OfType<SolidColorBrush>()
             .Select(x => x.Color)

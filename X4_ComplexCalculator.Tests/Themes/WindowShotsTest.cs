@@ -40,8 +40,55 @@ public sealed class WindowShotsTest
     [InlineData("white")]
     [InlineData("menhera-pink")]
     [InlineData("jirai")]
-    public void EmpireOverviewWindow_Renders(string id) =>
-        Check(id, () => new EmpireOverviewWindow(new ObservableCollection<WorkAreaViewModel>()), "empire");
+    public void EmpireOverviewWindow_Renders(string id)
+    {
+        var directory = PlanFiles.CreateDirectory();
+        var plans = new ObservableCollection<WorkAreaViewModel>();
+        try
+        {
+            Check(
+                id,
+                () =>
+                {
+                    // 板の工場はエネルギーと鉱石が足りず，発電所はエネルギーが余る
+                    plans.Add(LoadPlan(Path.Combine(directory, "factory.x4"), (SyntheticDb.ModPlate, 3)));
+                    plans.Add(LoadPlan(Path.Combine(directory, "solar.x4"), (SyntheticDb.ModEnergy, 1)));
+                    return new EmpireOverviewWindow(plans);
+                },
+                "empire",
+                content =>
+                {
+                    // 行，チェックの項目，不足の強調が描かれた状態で色を調べていること
+                    Assert.True(Descendants<DataGridRow>(content).Count() >= 3);
+                    Assert.True(Descendants<CheckBox>(content).Count(x => x.IsVisible) >= 3);
+                    var loss = ((SolidColorBrush)Application.Current.FindResource("WarnSoftBrush")).Color;
+                    Assert.Contains(Descendants<DataGridCell>(content), x => x.Background is SolidColorBrush brush && brush.Color == loss);
+                });
+        }
+        finally
+        {
+            Sta.Run(() =>
+            {
+                foreach (var plan in plans)
+                {
+                    plan.Dispose();
+                }
+            });
+            PlanFiles.DeleteDirectory(directory);
+        }
+    }
+
+
+    /// <summary>
+    /// 指定したモジュールを持つ計画をファイルに書いて開く．UI スレッドで呼ぶ
+    /// </summary>
+    private static WorkAreaViewModel LoadPlan(string path, params (string moduleId, long count)[] modules)
+    {
+        PlanFiles.Save(path, modules);
+        var plan = new WorkAreaViewModel(new PlanLayoutState(), new FakeMessageBox());
+        Assert.True(plan.LoadFile(path, new Progress<int>()));
+        return plan;
+    }
 
 
     [Theory]
@@ -115,7 +162,7 @@ public sealed class WindowShotsTest
     });
 
 
-    private static void Check(string id, Func<Window> create, string name) => Sta.Run(() =>
+    private static void Check(string id, Func<Window> create, string name, Action<FrameworkElement>? verify = null) => Sta.Run(() =>
     {
         try
         {
@@ -132,6 +179,7 @@ public sealed class WindowShotsTest
                 ViewHost.Flush(window);
                 var content = (FrameworkElement)window.Content;
                 var problems = new List<string>();
+                verify?.Invoke(content);
 
                 // タブのある窓は，全部のタブを見る
                 var tabs = content as TabControl ?? Descendants<TabControl>(content).FirstOrDefault();
