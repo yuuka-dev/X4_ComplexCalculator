@@ -1,0 +1,40 @@
+﻿<!--  地雷系．色の値は，Themes の中のテーマのファイル（Dark / White / MenheraPink / Jirai）だけに書く．鍵は，どのテーマも同じ  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+    mc:Ignorable="po">
+
+    <!--  地  -->
+    <SolidColorBrush x:Key="BgBrush" Color="#0b080a" po:Freeze="True" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#1b1318" po:Freeze="True" />
+    <SolidColorBrush x:Key="BarBrush" Color="#120c10" po:Freeze="True" />
+    <SolidColorBrush x:Key="CardBrush" Color="#261a21" po:Freeze="True" />
+    <SolidColorBrush x:Key="Card2Brush" Color="#33222c" po:Freeze="True" />
+    <SolidColorBrush x:Key="PopupBrush" Color="#21161c" po:Freeze="True" />
+    <SolidColorBrush x:Key="FieldBrush" Color="#120c10" po:Freeze="True" />
+    <SolidColorBrush x:Key="RowAltBrush" Color="#231820" po:Freeze="True" />
+    <SolidColorBrush x:Key="SelectBrush" Color="#5c2b41" po:Freeze="True" />
+    <SolidColorBrush x:Key="LineBrush" Color="#4b3140" po:Freeze="True" />
+
+    <!--  文字と，意味のある色  -->
+    <SolidColorBrush x:Key="TextBrush" Color="#ffeaf3" po:Freeze="True" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#c9a8b9" po:Freeze="True" />
+    <SolidColorBrush x:Key="ThumbBrush" Color="#a8869a" po:Freeze="True" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#ff5fa2" po:Freeze="True" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#1b1318" po:Freeze="True" />
+    <SolidColorBrush x:Key="WarnBrush" Color="#ff8a4c" po:Freeze="True" />
+    <SolidColorBrush x:Key="OkBrush" Color="#5fd39a" po:Freeze="True" />
+    <SolidColorBrush x:Key="CautionBrush" Color="#d9b85c" po:Freeze="True" />
+
+    <!--  薄い地と縁（意味のある色を，薄く重ねる）  -->
+    <SolidColorBrush x:Key="WarnSoftBrush" Color="#29ff8a4c" po:Freeze="True" />
+    <SolidColorBrush x:Key="WarnEdgeBrush" Color="#80ff8a4c" po:Freeze="True" />
+    <SolidColorBrush x:Key="OkSoftBrush" Color="#215fd39a" po:Freeze="True" />
+    <SolidColorBrush x:Key="OkEdgeBrush" Color="#665fd39a" po:Freeze="True" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#21ff5fa2" po:Freeze="True" />
+    <SolidColorBrush x:Key="AccentEdgeBrush" Color="#66ff5fa2" po:Freeze="True" />
+    <SolidColorBrush x:Key="CautionSoftBrush" Color="#21d9b85c" po:Freeze="True" />
+    <SolidColorBrush x:Key="CautionEdgeBrush" Color="#66d9b85c" po:Freeze="True" />
+</ResourceDictionary>

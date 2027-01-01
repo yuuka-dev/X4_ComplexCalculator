@@ -108,9 +108,8 @@ class WorkAreaFileIO : BindableBase
     /// </summary>
     public void CreateNew()
     {
-        var vm = new WorkAreaViewModel(_workAreaManager.ActiveLayoutID, _localizedMessageBox.Clone());
-        _workAreaManager.Documents.Add(vm);
-        _workAreaManager.ActiveContent = vm;
+        var vm = new WorkAreaViewModel(_workAreaManager.Layout, _localizedMessageBox.Clone());
+        _workAreaManager.Add(vm);
     }
 
 
@@ -163,7 +162,7 @@ class WorkAreaFileIO : BindableBase
 
             foreach (var path in pathes)
             {
-                var vm = new WorkAreaViewModel(_workAreaManager.ActiveLayoutID, _localizedMessageBox.Clone());
+                var vm = new WorkAreaViewModel(_workAreaManager.Layout, _localizedMessageBox.Clone());
 
                 LoadingFileName = System.IO.Path.GetFileName(path);
                 doevents.ForceDoEvents();
@@ -173,7 +172,7 @@ class WorkAreaFileIO : BindableBase
                 loaded++;
             }
 
-            _workAreaManager.Documents.AddRange(viewModels);
+            _workAreaManager.AddRange(viewModels);
         }
         catch (Exception e)
         {

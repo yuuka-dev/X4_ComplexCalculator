@@ -47,61 +47,67 @@
                     IsOpen="{Binding ElementName=Control, Path=IsOpen}"
                     StaysOpen="False">
                     <!--    -->
-                    <StackPanel Grid.Row="2" Background="White">
-                        <StackPanel Orientation="Horizontal">
-                            <Button
-                                x:Name="PART_OKButton"
-                                Width="50"
-                                Height="20"
-                                Margin="5"
-                                Click="OKButton_Click"
-                                Content="OK" />
-                            <Button
-                                x:Name="PART_CancelButton"
-                                Width="50"
-                                Height="20"
-                                Margin="5"
-                                Click="CancelButton_Click"
-                                Content="Cancel" />
-                            <Button
-                                x:Name="PART_ClearButton"
-                                Width="50"
-                                Height="20"
-                                Margin="30,5,5,5"
-                                Click="PART_ClearButton_Click"
-                                Content="Clear" />
-                        </StackPanel>
-                        <GroupBox Header="{lex:Loc Lang:NumericalFilter_GroupBoxTitle}">
-                            <StackPanel Orientation="Vertical">
-                                <xctk:WatermarkTextBox
-                                    x:Name="PART_FilterText"
-                                    Text="{Binding ElementName=Control, Path=FilterText1}"
-                                    Watermark="{Binding ElementName=Control, Path=FilterText1_WaterMark}" />
-
-                                <xctk:WatermarkTextBox
-                                    Text="{Binding ElementName=Control, Path=FilterText2}"
-                                    Visibility="{Binding Path=IsChecked, ElementName=PART_BetweenRadioButton, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                    Watermark="{lex:Loc Lang:NumericalFilter_EnterAMaxValue}" />
-
-                                <GroupBox Header="{lex:Loc Lang:DataGridColumnsFilter_Conditions}">
-                                    <StackPanel Orientation="Vertical">
-                                        <RadioButton Content="{lex:Loc Lang:NumericalFilter_Equalls}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Equals, UpdateSourceTrigger=PropertyChanged}" />
-                                        <RadioButton Content="{lex:Loc Lang:NumericalFilter_NotEquals}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=NotEquals, UpdateSourceTrigger=PropertyChanged}" />
-                                        <Separator />
-                                        <RadioButton Content="{lex:Loc Lang:NumericalFilter_GreaterThan}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=GreaterThan, UpdateSourceTrigger=PropertyChanged}" />
-                                        <RadioButton Content="{lex:Loc Lang:NumericalFilter_GreaterThanOrEqualTo}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=GreaterThanOrEqualTo, UpdateSourceTrigger=PropertyChanged}" />
-                                        <RadioButton Content="{lex:Loc Lang:NumericalFilter_LessThan}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=LessThan, UpdateSourceTrigger=PropertyChanged}" />
-                                        <RadioButton Content="{lex:Loc Lang:NumericalFilter_LessThanOrEqualTo}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=LessThanOrEqualTo, UpdateSourceTrigger=PropertyChanged}" />
-                                        <Separator />
-                                        <RadioButton
-                                            x:Name="PART_BetweenRadioButton"
-                                            Content="{lex:Loc Lang:NumericalFilter_Between}"
-                                            IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Between, UpdateSourceTrigger=PropertyChanged}" />
-                                    </StackPanel>
-                                </GroupBox>
+                    <Border
+                        Background="{DynamicResource PopupBrush}"
+                        BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="1"
+                        TextElement.Foreground="{DynamicResource TextBrush}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Button
+                                    x:Name="PART_OKButton"
+                                    Width="50"
+                                    Height="20"
+                                    Margin="5"
+                                    Click="OKButton_Click"
+                                    Content="OK" />
+                                <Button
+                                    x:Name="PART_CancelButton"
+                                    Width="50"
+                                    Height="20"
+                                    Margin="5"
+                                    Click="CancelButton_Click"
+                                    Content="Cancel" />
+                                <Button
+                                    x:Name="PART_ClearButton"
+                                    Width="50"
+                                    Height="20"
+                                    Margin="30,5,5,5"
+                                    Click="PART_ClearButton_Click"
+                                    Content="Clear" />
                             </StackPanel>
-                        </GroupBox>
-                    </StackPanel>
+                            <GroupBox Header="{lex:Loc Lang:NumericalFilter_GroupBoxTitle}">
+                                <StackPanel Orientation="Vertical">
+                                    <xctk:WatermarkTextBox
+                                        x:Name="PART_FilterText"
+                                        Text="{Binding ElementName=Control, Path=FilterText1}"
+                                        Watermark="{Binding ElementName=Control, Path=FilterText1_WaterMark}" />
+
+                                    <xctk:WatermarkTextBox
+                                        Text="{Binding ElementName=Control, Path=FilterText2}"
+                                        Visibility="{Binding Path=IsChecked, ElementName=PART_BetweenRadioButton, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                        Watermark="{lex:Loc Lang:NumericalFilter_EnterAMaxValue}" />
+
+                                    <GroupBox Header="{lex:Loc Lang:DataGridColumnsFilter_Conditions}">
+                                        <StackPanel Orientation="Vertical">
+                                            <RadioButton Content="{lex:Loc Lang:NumericalFilter_Equalls}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Equals, UpdateSourceTrigger=PropertyChanged}" />
+                                            <RadioButton Content="{lex:Loc Lang:NumericalFilter_NotEquals}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=NotEquals, UpdateSourceTrigger=PropertyChanged}" />
+                                            <Separator />
+                                            <RadioButton Content="{lex:Loc Lang:NumericalFilter_GreaterThan}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=GreaterThan, UpdateSourceTrigger=PropertyChanged}" />
+                                            <RadioButton Content="{lex:Loc Lang:NumericalFilter_GreaterThanOrEqualTo}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=GreaterThanOrEqualTo, UpdateSourceTrigger=PropertyChanged}" />
+                                            <RadioButton Content="{lex:Loc Lang:NumericalFilter_LessThan}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=LessThan, UpdateSourceTrigger=PropertyChanged}" />
+                                            <RadioButton Content="{lex:Loc Lang:NumericalFilter_LessThanOrEqualTo}" IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=LessThanOrEqualTo, UpdateSourceTrigger=PropertyChanged}" />
+                                            <Separator />
+                                            <RadioButton
+                                                x:Name="PART_BetweenRadioButton"
+                                                Content="{lex:Loc Lang:NumericalFilter_Between}"
+                                                IsChecked="{Binding ElementName=Control, Path=Conditions, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Between, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                    </GroupBox>
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </Border>
                 </Popup>
             </Grid>
             <ControlTemplate.Triggers>

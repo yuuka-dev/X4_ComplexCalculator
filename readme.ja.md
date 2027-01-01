@@ -81,7 +81,6 @@ X4 Complex Calclator は [Apache License 2.0](https://github.com/Ocelot1210/X4_C
 
 ## 9. 使用ライブラリ
 - [.NET Extensions](https://github.com/dotnet/extensions)
-- [AvalonDock](https://github.com/Dirkster99/AvalonDock)
 - [Coverlet](https://github.com/coverlet-coverage/coverlet)
 - [Dapper](https://github.com/StackExchange/Dapper)
 - [DataGridExtensions](https://github.com/dotnet/DataGridExtensions)

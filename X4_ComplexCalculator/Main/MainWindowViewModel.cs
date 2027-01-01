@@ -1,5 +1,4 @@
-﻿using AvalonDock;
-using GongSolutions.Wpf.DragDrop;
+﻿using GongSolutions.Wpf.DragDrop;
 using Prism.Commands;
 using Prism.Mvvm;
 using System;
@@ -19,7 +18,7 @@ using X4_ComplexCalculator.Main.Menu.File.Import;
 using X4_ComplexCalculator.Main.Menu.File.Import.LoadoutImport;
 using X4_ComplexCalculator.Main.Menu.File.Import.StationPlanImport;
 using X4_ComplexCalculator.Main.Menu.Lang;
-using X4_ComplexCalculator.Main.Menu.Layout;
+using X4_ComplexCalculator.Main.Menu.Theme;
 using X4_ComplexCalculator.Main.Menu.View.DBViewer;
 using X4_ComplexCalculator.Main.Menu.View.EmpireOverview;
 using X4_ComplexCalculator.Main.WorkArea;
@@ -94,12 +93,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
 
 
     /// <summary>
-    /// レイアウト保存
-    /// </summary>
-    public ICommand SaveLayout { get; }
-
-
-    /// <summary>
     /// 新規作成
     /// </summary>
     public ICommand CreateNewCommand { get; }
@@ -154,9 +147,27 @@ class MainWindowViewModel : BindableBase, IDropTarget
 
 
     /// <summary>
-    /// タブが閉じられる時
+    /// 見る計画を選ぶ
     /// </summary>
-    public ICommand DocumentClosingCommand { get; }
+    public ICommand ActivatePlanCommand { get; }
+
+
+    /// <summary>
+    /// 計画を閉じる
+    /// </summary>
+    public ICommand ClosePlanCommand { get; }
+
+
+    /// <summary>
+    /// 次の計画を見る
+    /// </summary>
+    public ICommand NextPlanCommand { get; }
+
+
+    /// <summary>
+    /// 前の計画を見る
+    /// </summary>
+    public ICommand PreviousPlanCommand { get; }
 
 
     /// <summary>
@@ -166,19 +177,9 @@ class MainWindowViewModel : BindableBase, IDropTarget
 
 
     /// <summary>
-    /// アクティブなワークスペース
+    /// 見ている計画
     /// </summary>
-    public WorkAreaViewModel? ActiveContent
-    {
-        set => _workAreaManager.ActiveContent = value;
-        get => _workAreaManager.ActiveContent;
-    }
-
-
-    /// <summary>
-    /// レイアウト一覧
-    /// </summary>
-    public ObservableCollection<LayoutMenuItem> Layouts => _workAreaManager.Layouts;
+    public WorkAreaViewModel? ActiveContent => _workAreaManager.ActiveContent;
 
 
     /// <summary>
@@ -197,6 +198,12 @@ class MainWindowViewModel : BindableBase, IDropTarget
     /// 言語一覧
     /// </summary>
     public IReadOnlyList<LangMenuItem> Languages => _langMgr.Languages;
+
+
+    /// <summary>
+    /// テーマ一覧
+    /// </summary>
+    public IReadOnlyList<ThemeMenuItem> Themes { get; }
 
 
     /// <summary>
@@ -226,23 +233,28 @@ class MainWindowViewModel : BindableBase, IDropTarget
     public MainWindowViewModel(ILocalizedMessageBox messageBox)
     {
         _localizedMessageBox             = messageBox;
-        _workAreaManager                 = new(_localizedMessageBox);
+        _workAreaManager                 = new();
         _workAreaFileIO                  = new(_workAreaManager, messageBox);
         _mainWindowModel                 = new(_workAreaManager, _workAreaFileIO, _localizedMessageBox);
         WindowLoadedCommand              = new DelegateCommand(WindowLoaded);
         WindowClosingCommand             = new DelegateCommand<CancelEventArgs>(WindowClosing);
-        CreateNewCommand                 = new DelegateCommand(CreateNew);
-        SaveLayout                       = new DelegateCommand(_workAreaManager.SaveLayout);
+        CreateNewCommand                 = new DelegateCommand(_workAreaFileIO.CreateNew);
         SaveCommand                      = new DelegateCommand(_workAreaFileIO.Save);
         SaveAsCommand                    = new DelegateCommand(_workAreaFileIO.SaveAs);
-        OpenCommand                      = new DelegateCommand(Open);
+        OpenCommand                      = new DelegateCommand(_workAreaFileIO.Open);
         UpdateDBCommand                  = new DelegateCommand(_mainWindowModel.UpdateDB);
         ReportIssueCommand               = new DelegateCommand(ReportIssue);
         VersionInfoCommand               = new DelegateCommand(ShowVersionInfo);
-        DocumentClosingCommand           = new DelegateCommand<DocumentClosingEventArgs>(DocumentClosing);
         OpenEmpireOverviewWindowCommand  = new DelegateCommand(OpenEmpireOverviewWindow);
         OpenDBViewerWindowCommand        = new DelegateCommand(OpenDBViewerWindow);
+        ActivatePlanCommand              = new DelegateCommand<WorkAreaViewModel>(ActivatePlan);
+        ClosePlanCommand                 = new DelegateCommand<WorkAreaViewModel>(x => _workAreaManager.Close(x));
+        NextPlanCommand                  = new DelegateCommand(_workAreaManager.ActivateNext);
+        PreviousPlanCommand              = new DelegateCommand(_workAreaManager.ActivatePrevious);
         _workAreaFileIO.PropertyChanged += Member_PropertyChanged;
+        _workAreaManager.PropertyChanged += Member_PropertyChanged;
+
+        Themes = new ThemesManager(Configuration.Instance).Themes;
 
         _importExporter = new ImportExporter(_workAreaManager, _localizedMessageBox);
         Imports = new List<IImport>()
@@ -320,8 +332,15 @@ class MainWindowViewModel : BindableBase, IDropTarget
     /// <param name="dropInfo"></param>
     public void Drop(IDropInfo dropInfo)
     {
-        _workAreaFileIO.OpenFiles(GetX4Files(((DataObject)dropInfo.Data).GetFileDropList().OfType<string>(), 1));
+        OpenFiles(GetX4Files(((DataObject)dropInfo.Data).GetFileDropList().OfType<string>(), 1));
     }
+
+
+    /// <summary>
+    /// ファイルを開く
+    /// </summary>
+    /// <param name="paths">開くファイルのパス</param>
+    internal void OpenFiles(IEnumerable<string> paths) => _workAreaFileIO.OpenFiles(paths);
 
 
     /// <summary>
@@ -333,6 +352,10 @@ class MainWindowViewModel : BindableBase, IDropTarget
     {
         switch (e.PropertyName)
         {
+            case nameof(_workAreaManager.ActiveContent):
+                RaisePropertyChanged(nameof(ActiveContent));
+                break;
+
             case nameof(_workAreaFileIO.IsBusy):
                 RaisePropertyChanged(nameof(FileLoadingIsBusy));
                 break;
@@ -352,22 +375,15 @@ class MainWindowViewModel : BindableBase, IDropTarget
 
 
     /// <summary>
-    /// 新規作成
+    /// 見る計画を選ぶ
     /// </summary>
-    private void CreateNew()
+    /// <param name="plan">見る計画．一覧に無い場合は何もしない</param>
+    private void ActivatePlan(WorkAreaViewModel plan)
     {
-        _workAreaFileIO.CreateNew();
-        RaisePropertyChanged(nameof(ActiveContent));
-    }
-
-
-    /// <summary>
-    /// 開く
-    /// </summary>
-    private void Open()
-    {
-        _workAreaFileIO.Open();
-        RaisePropertyChanged(nameof(ActiveContent));
+        if (plan is not null && Documents.Contains(plan))
+        {
+            _workAreaManager.ActiveContent = plan;
+        }
     }
 
 
@@ -413,7 +429,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
         {
             // DB接続開始
             _mainWindowModel.Init();
-            _workAreaManager.Init();
         }
         catch (Exception e)
         {
@@ -436,19 +451,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
             _workAreaManager.Dispose();
         }
     }
-
-    /// <summary>
-    /// タブが閉じられる時
-    /// </summary>
-    /// <param name="e"></param>
-    private void DocumentClosing(DocumentClosingEventArgs e)
-    {
-        if (e.Document.Content is WorkAreaViewModel workArea)
-        {
-            e.Cancel = _workAreaManager.DocumentClosing(workArea);
-        }
-    }
-
 
     /// <summary>
     /// 帝国の概要ウィンドウを開く

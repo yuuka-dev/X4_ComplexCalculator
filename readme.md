@@ -79,7 +79,6 @@ Contributions are welcomed!
 
 ## 9. Used libraries
 - [.NET Extensions](https://github.com/dotnet/extensions)
-- [AvalonDock](https://github.com/Dirkster99/AvalonDock)
 - [Coverlet](https://github.com/coverlet-coverage/coverlet)
 - [Dapper](https://github.com/StackExchange/Dapper)
 - [DataGridExtensions](https://github.com/dotnet/DataGridExtensions)

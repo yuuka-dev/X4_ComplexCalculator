@@ -65,7 +65,7 @@
                     <DataGridTemplateColumn CanUserResize="False" SortMemberPath="IsChecked">
                         <!--  ヘッダのスタイル定義  -->
                         <DataGridTemplateColumn.HeaderStyle>
-                            <Style TargetType="DataGridColumnHeader">
+                            <Style BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" TargetType="DataGridColumnHeader">
                                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                 <Setter Property="Padding" Value="0" />
@@ -86,7 +86,7 @@
                                     VerticalAlignment="Center"
                                     IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                     <CheckBox.Style>
-                                        <Style TargetType="{x:Type CheckBox}">
+                                        <Style BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="{x:Type CheckBox}">
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Imported, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}" Value="True">
                                                     <Setter Property="IsEnabled" Value="False" />

@@ -13,7 +13,6 @@
     lex:LocalizeDictionary.DesignCulture="en-US"
     lex:ResxLocalizationProvider.DefaultAssembly="WPFLocalizeExtension"
     lex:ResxLocalizationProvider.DefaultDictionary="StringResources"
-    Background="White"
     mc:Ignorable="d">
 
     <UserControl.Resources>
@@ -22,7 +21,8 @@
         <Style x:Key="NegativeValueEmphasisStyle" TargetType="{x:Type TextBlock}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource IsLessThanConverter}, ConverterParameter=0}" Value="True">
-                    <Setter Property="Background" Value="LightPink" />
+                    <Setter Property="Background" Value="{DynamicResource WarnSoftBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
                     <Setter Property="FontWeight" Value="Bold" />
                 </DataTrigger>
             </Style.Triggers>
@@ -86,10 +86,10 @@
                 <GroupStyle>
                     <GroupStyle.HeaderTemplate>
                         <DataTemplate>
-                            <StackPanel Background="Aqua">
+                            <StackPanel Background="{DynamicResource Card2Brush}">
                                 <TextBlock
                                     FontWeight="Bold"
-                                    Foreground="Black"
+                                    Foreground="{DynamicResource TextBrush}"
                                     Text="{Binding Items.CurrentItem.Race.Name}" />
                             </StackPanel>
                         </DataTemplate>

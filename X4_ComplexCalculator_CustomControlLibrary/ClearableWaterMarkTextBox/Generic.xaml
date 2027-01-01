@@ -22,32 +22,11 @@
     xmlns:local="clr-namespace:X4_ComplexCalculator_CustomControlLibrary"
     xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit">
 
-    <LinearGradientBrush x:Key="TextBoxBorder" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,20">
-        <GradientStop Offset="0.05" Color="#ABADB3" />
-        <GradientStop Offset="0.07" Color="#E2E3EA" />
-        <GradientStop Offset="1" Color="#E3E9EF" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="TextBox_MouseOver" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0.05" Color="#5794BF" />
-        <GradientStop Offset="0.07" Color="#B7D5EA" />
-        <GradientStop Offset="1" Color="#C7E2F1" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="TextBox_Focused" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0.05" Color="#3D7BAD" />
-        <GradientStop Offset="0.07" Color="#A4C9E3" />
-        <GradientStop Offset="1" Color="#B7D9ED" />
-    </LinearGradientBrush>
-
-    <SolidColorBrush x:Key="TextBox_DisabledBorder" Color="#ADB2B5" />
-    <SolidColorBrush x:Key="TextBox_DisabledBackground" Color="#F4F4F4" />
-
     <DataTemplate x:Key="DefaultWatermarkTemplate">
         <ContentControl
             Content="{Binding}"
             Focusable="False"
-            Foreground="Gray" />
+            Foreground="{DynamicResource MutedBrush}" />
     </DataTemplate>
 
     <Style x:Key="CircleButton" TargetType="Button">
@@ -77,6 +56,14 @@
     </Style>
 
     <Style BasedOn="{StaticResource {x:Type xctk:WatermarkTextBox}}" TargetType="{x:Type local:ClearableWaterMarkTextBox}">
+        <!--  ライブラリのテーマ辞書の BasedOn は OS の見た目に届くので，色はここで指定する  -->
+        <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="WatermarkTemplate" Value="{StaticResource DefaultWatermarkTemplate}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:ClearableWaterMarkTextBox}">
@@ -86,7 +73,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="1">
+                            CornerRadius="3">
                             <DockPanel>
                                 <local:CrossButton
                                     x:Name="PART_ClearButton"
@@ -109,19 +96,6 @@
                                 </Grid>
                             </DockPanel>
                         </Border>
-                        <Border
-                            x:Name="MouseOverVisual"
-                            BorderBrush="{StaticResource TextBox_MouseOver}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="1"
-                            Opacity="0" />
-                        <Border
-                            x:Name="FocusVisual"
-                            BorderBrush="{StaticResource TextBox_Focused}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="1"
-                            Opacity="0" />
-
                     </Grid>
                     <ControlTemplate.Triggers>
                         <MultiTrigger>
@@ -144,13 +118,13 @@
                             </MultiTrigger.Setters>
                         </MultiTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="MouseOverVisual" Property="Opacity" Value="1" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                         </Trigger>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="FocusVisual" Property="Opacity" Value="1" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+                            <Setter TargetName="Border" Property="Opacity" Value="0.5" />
                         </Trigger>
                         <Trigger Property="Text" Value="">
                             <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Collapsed" />
