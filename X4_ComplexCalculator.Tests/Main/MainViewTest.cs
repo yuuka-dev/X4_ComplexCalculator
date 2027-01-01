@@ -529,6 +529,35 @@ public sealed class MainViewTest : IDisposable
     });
 
 
+    /// <summary>
+    /// 画面を作ったあとで言語を替えると，文言も替わる（製品は，画面を作ってから設定の言語にする）．
+    /// 専用のファイルに文言がほとんど無い英語と，ファイルが無いドイツ語は，既定のファイルの文言になる
+    /// </summary>
+    [Theory]
+    [InlineData("en-US", "File(_F)")]
+    [InlineData("ja-JP", "ファイル(_F)")]
+    [InlineData("de-DE", "File(_F)")]
+    public void Language_CanBeSwitched_AfterTheViewWasCreated(string culture, string expected) => Sta.Run(() =>
+    {
+        var before = LocalizeDictionary.Instance.Culture;
+        try
+        {
+            using var screen = new Screen();
+            var file = ((Menu)screen.View.FindName("MainMenu")).Items.Cast<MenuItem>().First();
+
+            LocalizeDictionary.Instance.Culture = CultureInfo.GetCultureInfo(culture);
+            screen.Flush();
+
+            Assert.Equal(expected, file.Header);
+        }
+        finally
+        {
+            // 言語はプロセスで 1 つなので，ほかのテストのために戻す
+            LocalizeDictionary.Instance.Culture = before;
+        }
+    });
+
+
     [Fact]
     public void FilesCanBeDroppedOnTheView() => Sta.Run(() =>
     {

@@ -335,7 +335,22 @@ public class CSVLocalizationProvider : FrameworkElement, ILocalizationProvider
         // 見つからなかったらデフォルトの言語ファイルから探す
         if (culture != CultureInfo.InvariantCulture && string.IsNullOrEmpty(ret))
         {
-            _languageDict[CultureInfo.InvariantCulture].TryGetValue(key, out ret);
+            // デフォルトの言語ファイルは，まだ読んでいないことがある
+            // (専用のファイルがある言語を，デフォルトより先に引いた場合)
+            if (!_languageDict.ContainsKey(CultureInfo.InvariantCulture))
+            {
+                var defaultCsvPath = Path.Combine(GetWorkingDirectory(), CSV_DIRECTORY, dictionary + ".csv");
+
+                if (File.Exists(defaultCsvPath))
+                {
+                    ReadCsv(CultureInfo.InvariantCulture, defaultCsvPath);
+                }
+            }
+
+            if (_languageDict.TryGetValue(CultureInfo.InvariantCulture, out var defaults))
+            {
+                defaults.TryGetValue(key, out ret);
+            }
         }
 
         // Nothing found -> Raise the error message.
