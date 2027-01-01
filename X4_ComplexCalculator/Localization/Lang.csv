@@ -124,6 +124,14 @@ MainWindow_Menu_Layout_InvalidLayoutNameMessage;Invalid layout name. Please ente
 # Language ---------------------------------------------
 MainWindow_Menu_Language_Title;Language
 
+# Settings(S) ---------------------------------------------
+MainWindow_Menu_Settings_Header;Settings(_S)
+MainWindow_Menu_Theme_Title;Theme
+Theme_Dark;Dark
+Theme_White;White
+Theme_MenheraPink;Menhera Pink
+Theme_Jirai;Jirai
+
 # Help(H) ---------------------------------------------
 MainWindow_Menu_Help_Title;Help(_H)
 MainWindow_Menu_Help_ReportIssue;Report Issue

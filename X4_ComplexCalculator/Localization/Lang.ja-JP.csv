@@ -124,6 +124,14 @@ MainWindow_Menu_Layout_InvalidLayoutNameMessage;レイアウト名が無効で�
 # Language ---------------------------------------------
 MainWindow_Menu_Language_Title;言語
 
+# Settings(S) ---------------------------------------------
+MainWindow_Menu_Settings_Header;設定(_S)
+MainWindow_Menu_Theme_Title;テーマ
+Theme_Dark;ダーク
+Theme_White;ホワイト
+Theme_MenheraPink;メンヘラピンク
+Theme_Jirai;地雷系
+
 # Help(H) ---------------------------------------------
 MainWindow_Menu_Help_Title;ヘルプ(_H)
 MainWindow_Menu_Help_ReportIssue;問題を報告

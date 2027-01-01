@@ -20,6 +20,7 @@ using X4_ComplexCalculator.Main.Menu.File.Import.LoadoutImport;
 using X4_ComplexCalculator.Main.Menu.File.Import.StationPlanImport;
 using X4_ComplexCalculator.Main.Menu.Lang;
 using X4_ComplexCalculator.Main.Menu.Layout;
+using X4_ComplexCalculator.Main.Menu.Theme;
 using X4_ComplexCalculator.Main.Menu.View.DBViewer;
 using X4_ComplexCalculator.Main.Menu.View.EmpireOverview;
 using X4_ComplexCalculator.Main.WorkArea;
@@ -200,6 +201,12 @@ class MainWindowViewModel : BindableBase, IDropTarget
 
 
     /// <summary>
+    /// テーマ一覧
+    /// </summary>
+    public IReadOnlyList<ThemeMenuItem> Themes { get; }
+
+
+    /// <summary>
     /// ファイル読み込みがビジー状態か
     /// </summary>
     public bool FileLoadingIsBusy => _workAreaFileIO.IsBusy;
@@ -243,6 +250,8 @@ class MainWindowViewModel : BindableBase, IDropTarget
         OpenEmpireOverviewWindowCommand  = new DelegateCommand(OpenEmpireOverviewWindow);
         OpenDBViewerWindowCommand        = new DelegateCommand(OpenDBViewerWindow);
         _workAreaFileIO.PropertyChanged += Member_PropertyChanged;
+
+        Themes = new ThemesManager(Configuration.Instance).Themes;
 
         _importExporter = new ImportExporter(_workAreaManager, _localizedMessageBox);
         Imports = new List<IImport>()
