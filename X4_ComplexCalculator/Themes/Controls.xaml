@@ -453,6 +453,16 @@
                             <ItemsPresenter />
                         </ScrollViewer>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <!--  群に分けた一覧は，群を仮想化しないかぎり画素単位で送る（WPF の既定と同じ）  -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsGrouping" Value="True" />
+                                <Condition Property="VirtualizingPanel.IsVirtualizingWhenGrouping" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -461,6 +471,7 @@
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Setter Property="Padding" Value="4,2" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ListBoxItem}">
@@ -1189,6 +1200,14 @@
                     <ControlTemplate.Triggers>
                         <!--  GridView でない ListView は，ふつうのスクロール  -->
                         <Trigger Property="View" Value="{x:Null}"><Setter TargetName="Scroll" Property="Style" Value="{DynamicResource {x:Type ScrollViewer}}" /></Trigger>
+                        <!--  群に分けた一覧は，群を仮想化しないかぎり画素単位で送る（WPF の既定と同じ）  -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsGrouping" Value="True" />
+                                <Condition Property="VirtualizingPanel.IsVirtualizingWhenGrouping" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
+                        </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -1197,6 +1216,7 @@
     <Style TargetType="{x:Type ListViewItem}">
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Setter Property="Padding" Value="2,1" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ListViewItem}">
@@ -1804,21 +1824,6 @@
         </Setter>
     </Style>
 
-    <!--  読み込み中の覆い（中の 1 ピクセルの白い縁は，部品の既定のテンプレートに直に書かれている）  -->
-    <Style TargetType="{x:Type xctk:BusyIndicator}">
-        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-        <Setter Property="OverlayStyle">
-            <Setter.Value>
-                <Style TargetType="{x:Type Rectangle}">
-                    <Setter Property="Fill" Value="{DynamicResource BgBrush}" />
-                    <Setter Property="Opacity" Value="0.6" />
-                </Style>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-
     <!--  ライブラリの絞り込みのチェックと吹き出し．ライブラリのテーマ辞書からはアプリの見た目を基にできないので，同じ鍵で置き換える  -->
     <Style
         x:Key="{x:Static dgx:DataGridFilter.ColumnHeaderSearchCheckBoxStyleKey}"
@@ -1898,6 +1903,10 @@
     </Style>
 
     <!--  DataGrid の初期設定  -->
+    <!--
+        注意: App の型に付く見た目は，DataGrid のスタイルの Setter（RowStyle／CellStyle／RowHeaderStyle／ColumnHeaderStyle）より強い．
+        画面の側でこれらを変えるときは，Setter ではなく，要素の属性か Style.Resources で指定する（Setter は黙って無視される）
+    -->
     <Style
         x:Key="DefaultDataGridStyle"
         BasedOn="{StaticResource {x:Type DataGrid}}"

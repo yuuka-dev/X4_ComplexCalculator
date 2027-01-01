@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -80,6 +81,57 @@ public sealed class ControlsTest
 
         Assert.Empty(types.Where(x => !HasSetter(x, Control.FontFamilyProperty)).Select(x => x.Name));
     });
+
+
+    /// <summary>
+    /// 一覧の項目のキーボードの枠は，ほかの部品と同じもの（既定の黒い点線は，ダーク系で見えない）
+    /// </summary>
+    [Theory]
+    [InlineData(typeof(ListBoxItem))]
+    [InlineData(typeof(ListViewItem))]
+    public void Controls_ListItems_UseAppFocusVisual(Type type) => Sta.Run(() =>
+    {
+        var style = (Style)Application.Current.Resources[type];
+        var setter = Assert.Single(style.Setters.OfType<Setter>(), x => x.Property == FrameworkElement.FocusVisualStyleProperty);
+
+        Assert.Same(Application.Current.FindResource("AppFocusVisual"), setter.Value);
+    });
+
+
+    /// <summary>
+    /// 群に分けた一覧は，群を仮想化しないかぎり，項目単位ではなく画素単位で送る（WPF の既定と同じ）
+    /// </summary>
+    [Theory]
+    [InlineData(typeof(ListBox))]
+    [InlineData(typeof(ListView))]
+    public void Controls_GroupedLists_ScrollByPixel(Type type) => Sta.Run(() =>
+    {
+        var flat = (ItemsControl)Activator.CreateInstance(type)!;
+        var grouped = (ItemsControl)Activator.CreateInstance(type)!;
+        var source = new ListCollectionView(new[] { "a1", "a2", "b1" });
+        source.GroupDescriptions.Add(new PropertyGroupDescription(".", new FirstLetterConverter()));
+        flat.ItemsSource = new[] { "a1", "a2", "b1" };
+        grouped.ItemsSource = source;
+        grouped.GroupStyle.Add(new GroupStyle());
+        var panel = new StackPanel();
+        panel.Children.Add(flat);
+        panel.Children.Add(grouped);
+        using var host = new ViewHost(panel, 300, 300);
+
+        Assert.True(ScrollViewer.GetCanContentScroll(flat));
+        Assert.True(grouped.IsGrouping);
+        Assert.False(ScrollViewer.GetCanContentScroll(grouped));
+        Assert.False(Assert.Single(Descendants<ScrollViewer>(grouped)).CanContentScroll);
+    });
+
+
+    private sealed class FirstLetterConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => ((string)value)[..1];
+
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+    }
 
 
     /// <summary>
