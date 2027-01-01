@@ -563,7 +563,8 @@ internal void OpenFiles(IEnumerable<string> paths);   // WorkAreaFileIO.OpenFile
 **決まり（`WorkAreaManager` だけが持つ）:**
 
 - 不変条件: `ActiveContent` は，null か `Documents` の要素．`Documents` が空のときだけ null．`Documents` と `ActiveContent` のどの通知の時点でも成り立つ．
-- `Close(vm)`: 未保存（`vm.HasChanged`）なら，いまと同じ文言で確かめる（保存する＝0／保存しない＝1／キャンセル＝2）．キャンセル，または「保存する」を選んだのに未保存のまま（保存先を選ぶ画面を取り消した）なら，何も変えずに false．閉じるときは，①閉じる計画を見ていたなら，右隣（無ければ左隣，どちらも無ければ null）を見ている計画にする ②`Documents` から外す ③`vm.Dispose()` ④いまと同じガベコレのタイマーを動かす．見ていない計画を閉じても，見ている計画は変わらない．
+- そのため，書き換えの順は，どの操作でも ①中の値（いま見ている計画）を書き換える ②`Documents` に足す・外す ③`ActiveContent` が変わっていれば通知する．`Documents` の通知は ② の中で出るので，①を先にしておかないと，最初の 1 つを足したとき・最後の 1 つを閉じたときに，通知の時点で不変条件が破れる．
+- `Close(vm)`: 未保存（`vm.HasChanged`）なら，いまと同じ文言で確かめる（保存する＝0／保存しない＝1／キャンセル＝2）．キャンセル，または「保存する」を選んだのに未保存のまま（保存先を選ぶ画面を取り消した）なら，何も変えずに false．閉じるときは，閉じる計画を見ていたなら，右隣（無ければ左隣，どちらも無ければ null）を見ている計画にして，`Documents` から外す（順は上の決まり）．そのあと `vm.Dispose()`，いまと同じガベコレのタイマーを動かす．見ていない計画を閉じても，見ている計画は変わらない．
 - **テストで，ダイアログを開く操作をしない**（本物の窓が出て，止まる）: 保存先の無い計画（新規）を「保存する」（`Choice = 0`，`SaveCommand`）で保存する，計画がある状態の `SaveAsCommand`，`OpenCommand`，インポート，エクスポート，DB の更新．新しい計画を閉じるテストは，`Choice = 1`（保存しない）か `2`（キャンセル）を使う．
 - 足す・外すは，`Add`／`AddRange`／`Close` を通す（`WorkAreaFileIO.CreateNew`／`OpenFiles`，`ImportExporter.Import` の `Documents.Add`／`AddRange` を置き換える）．
 - `MainWindowModel.Init`: 前回のファイルを開き直したあと，先頭を見ている計画にする．
