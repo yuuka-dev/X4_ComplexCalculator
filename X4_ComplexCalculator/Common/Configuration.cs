@@ -80,6 +80,21 @@ public class Configuration
             SetValue("AppSettings.Language", value.Name);
         }
     }
+
+
+    /// <summary>
+    /// テーマの ID．設定に無い・空白の場合は null（知らない値はそのまま返す．扱いは <c>AppTheme.Find</c> の役目）
+    /// </summary>
+    public string? Theme
+    {
+        get
+        {
+            var theme = _config["AppSettings:Theme"];
+
+            return string.IsNullOrWhiteSpace(theme) ? null : theme;
+        }
+        set => SetValue("AppSettings.Theme", value ?? "");
+    }
     #endregion
 
 
@@ -159,14 +174,18 @@ public class Configuration
         }
 
 
-        var json = new JObject(
-            new JProperty(
-                "AppSettings",
-                new JObject(
-                    new JProperty("X4DBPath", conf?["AppSettings:X4DBPath"] ?? ".\\db\\x4.db"),
-                    new JProperty("CommonDBPath", conf?["AppSettings:CommonDBPath"] ?? ".\\db\\common.db"),
-                    new JProperty("Language", conf?["AppSettings:Language"] ?? "")
-                )));
+        var settings = new JObject(
+            new JProperty("X4DBPath", conf?["AppSettings:X4DBPath"] ?? ".\\db\\x4.db"),
+            new JProperty("CommonDBPath", conf?["AppSettings:CommonDBPath"] ?? ".\\db\\common.db"),
+            new JProperty("Language", conf?["AppSettings:Language"] ?? ""));
+
+        // テーマは必須ではないが，元のファイルにあれば残す
+        if (conf?["AppSettings:Theme"] is { } theme)
+        {
+            settings.Add("Theme", theme);
+        }
+
+        var json = new JObject(new JProperty("AppSettings", settings));
 
         var text = JsonConvert.SerializeObject(json, Formatting.Indented);
         File.WriteAllText(path, text);
@@ -175,7 +194,7 @@ public class Configuration
 
 
     /// <summary>
-    /// App.config.jsonに値を設定する
+    /// App.config.jsonに値を設定する．鍵が無ければ足す
     /// </summary>
     /// <param name="key">キー</param>
     /// <param name="value">設定値</param>
@@ -192,19 +211,32 @@ public class Configuration
         var jsonObj = (JObject?)JsonConvert.DeserializeObject(jsonText) ?? throw new InvalidOperationException();
         
 
-        var token = jsonObj.SelectToken(key) ?? throw new InvalidOperationException();
-        if (token is JValue jValue)
+        // 読み込む側は鍵の大文字・小文字を区別しないので，ここでも区別しない
+        // （区別して足すと同じ鍵が 2 つになり，次の読み込みで設定ファイルが壊れた扱いになる）
+        var names = key.Split('.');
+        var parent = jsonObj;
+        foreach (var name in names[..^1])
+        {
+            parent = parent.GetValue(name, StringComparison.OrdinalIgnoreCase) as JObject ?? throw new InvalidOperationException();
+        }
+
+        var token = parent.GetValue(names[^1], StringComparison.OrdinalIgnoreCase);
+        if (token is null)
+        {
+            parent.Add(names[^1], value);
+        }
+        else if (token is JValue jValue)
         {
             jValue.Value = value;
-
-            string output = JsonConvert.SerializeObject(jsonObj, Formatting.Indented);
-            File.WriteAllText(path, output);
-
-            _config.Reload();
         }
         else
         {
             throw new InvalidOperationException();
         }
+
+        string output = JsonConvert.SerializeObject(jsonObj, Formatting.Indented);
+        File.WriteAllText(path, output);
+
+        _config.Reload();
     }
 }
