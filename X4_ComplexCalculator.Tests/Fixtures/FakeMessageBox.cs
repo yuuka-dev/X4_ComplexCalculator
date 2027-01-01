@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Windows;
 using X4_ComplexCalculator.Common.Dialog.MessageBoxes;
 
@@ -33,6 +34,12 @@ internal sealed class FakeMessageBox : ILocalizedMessageBox
     public int ChoiceCalls { get; private set; }
 
 
+    /// <summary>
+    /// 複数の選択肢の問いが出ている間に呼ぶ処理（聞かれた時点の画面の状態を調べる）
+    /// </summary>
+    public Action? Asking { get; set; }
+
+
     public void Ok(string messageKey, string titleKey, params object[] vs)
     {
     }
@@ -60,6 +67,7 @@ internal sealed class FakeMessageBox : ILocalizedMessageBox
     public int MultiChoiceInfo(string messageKey, string titleKey, IEnumerable<(string textKey, string? descriptionKey)> buttonsKey, int defaultButtonIndex, params object[] vs)
     {
         ChoiceCalls++;
+        Asking?.Invoke();
         return Choice ?? defaultButtonIndex;
     }
 

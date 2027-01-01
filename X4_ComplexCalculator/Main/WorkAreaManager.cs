@@ -114,11 +114,34 @@ class WorkAreaManager : BindableBase, IDisposable
     /// <summary>
     /// 計画を閉じる．未保存なら確かめる
     /// </summary>
+    /// <remarks>
+    /// 確かめる間は，どの計画のことか分かるように，閉じる計画を見せる．確かめたあとは元の見ていた計画に戻る
+    /// </remarks>
     /// <param name="vm">閉じる計画</param>
     /// <returns>閉じたか．キャンセルされた場合と，一覧に無い場合は false</returns>
     public bool Close(WorkAreaViewModel vm)
     {
-        if (!Documents.Contains(vm) || !ConfirmClose(vm))
+        if (!Documents.Contains(vm))
+        {
+            return false;
+        }
+
+        // 聞くために見る計画を替える場合だけ，戻る先を覚える
+        var previous = vm.HasChanged && !ReferenceEquals(vm, ActiveContent) ? ActiveContent : null;
+        if (previous is not null)
+        {
+            ActiveContent = vm;
+        }
+
+        var confirmed = ConfirmClose(vm);
+
+        // 一覧から外す前に戻す（閉じる場合に，閉じる計画の隣が一瞬見えないように）
+        if (previous is not null && Documents.Contains(previous))
+        {
+            ActiveContent = previous;
+        }
+
+        if (!confirmed)
         {
             return false;
         }

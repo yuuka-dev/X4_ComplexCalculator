@@ -273,6 +273,84 @@ public sealed class WorkAreaManagerTest : IDisposable
     });
 
 
+    /// <summary>
+    /// 見ていない未保存の計画は，どれを聞かれているか分かるように，聞く前に見せる．キャンセルは何も変えない
+    /// </summary>
+    [Fact]
+    public void Close_UnsavedInactivePlan_ShowsItWhileAsking() => Sta.Run(() =>
+    {
+        var (a, b, c) = AddThreeNewPlans();
+        _manager.ActiveContent = a;
+        var shown = new List<WorkAreaViewModel?>();
+        _messageBox.Asking = () => shown.Add(_manager.ActiveContent);
+        _messageBox.Choice = 2;
+
+        Assert.False(_manager.Close(b));
+
+        Assert.Same(b, Assert.Single(shown));
+        Assert.Same(a, _manager.ActiveContent);
+        Assert.Equal(new[] { a, b, c }, _manager.Documents);
+        Assert.True(b.HasChanged);
+    });
+
+
+    [Fact]
+    public void Close_UnsavedInactivePlan_DontSave_ReturnsToThePlanInView() => Sta.Run(() =>
+    {
+        var (a, b, c) = AddThreeNewPlans();
+        _manager.ActiveContent = a;
+        _messageBox.Choice = 1;
+
+        Assert.True(_manager.Close(b));
+
+        Assert.Equal(new[] { a, c }, _manager.Documents);
+        Assert.Same(a, _manager.ActiveContent);
+    });
+
+
+    /// <summary>
+    /// 保存に失敗して閉じない場合も，キャンセルと同じく元の計画に戻る（保存先を読み取り専用にして失敗させる．ダイアログは出ない）
+    /// </summary>
+    [Fact]
+    public void Close_UnsavedInactivePlan_SaveFailed_ReturnsToThePlanInView() => Sta.Run(() =>
+    {
+        var (a, b, c) = AddThree();
+        _manager.ActiveContent = a;
+        b.Settings.Sunlight = 50;
+        _messageBox.Choice = 0;
+        File.SetAttributes(PathOf("b"), FileAttributes.ReadOnly);
+        try
+        {
+            Assert.False(_manager.Close(b));
+        }
+        finally
+        {
+            File.SetAttributes(PathOf("b"), FileAttributes.Normal);
+        }
+
+        Assert.Equal(1, _messageBox.ChoiceCalls);
+        Assert.Same(a, _manager.ActiveContent);
+        Assert.Equal(new[] { a, b, c }, _manager.Documents);
+        Assert.True(b.HasChanged);
+    });
+
+
+    [Fact]
+    public void Close_SavedInactivePlan_DoesNotSwitch() => Sta.Run(() =>
+    {
+        var (a, b, c) = AddThree();
+        _manager.ActiveContent = a;
+        var notifications = Watch();
+
+        Assert.True(_manager.Close(b));
+
+        Assert.Equal(0, _messageBox.ChoiceCalls);
+        Assert.Empty(notifications);
+        Assert.Same(a, _manager.ActiveContent);
+        Assert.Equal(new[] { a, c }, _manager.Documents);
+    });
+
+
     [Fact]
     public void ActivateNext_Wraps() => Sta.Run(() =>
     {
@@ -349,6 +427,15 @@ public sealed class WorkAreaManagerTest : IDisposable
         _manager.AddRange(new[] { LoadPlan("d"), LoadPlan("e") });
         _manager.ActivateNext();
 
+        // 見ていない未保存の計画を閉じる（聞く間は見せて，元へ戻る）
+        var (f, g) = (NewPlan(), NewPlan());
+        _manager.AddRange(new[] { f, g });
+        _messageBox.Choice = 2;
+        Assert.False(_manager.Close(f));
+        _messageBox.Choice = 1;
+        Assert.True(_manager.Close(f));
+        Assert.Same(g, _manager.ActiveContent);
+
         Assert.True(notifications > 0);
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
     });
@@ -381,6 +468,30 @@ public sealed class WorkAreaManagerTest : IDisposable
 
 
     private WorkAreaViewModel CreatePlan() => new(_manager.Layout, _messageBox);
+
+
+    /// <summary>
+    /// 新しい（未保存の）計画を作る
+    /// </summary>
+    private WorkAreaViewModel NewPlan()
+    {
+        var plan = CreatePlan();
+        _plans.Add(plan);
+        return plan;
+    }
+
+
+    /// <summary>
+    /// 未保存の計画を 3 つ足す（見ているのは最後）
+    /// </summary>
+    private (WorkAreaViewModel A, WorkAreaViewModel B, WorkAreaViewModel C) AddThreeNewPlans()
+    {
+        var plans = (NewPlan(), NewPlan(), NewPlan());
+        _manager.Add(plans.Item1);
+        _manager.Add(plans.Item2);
+        _manager.Add(plans.Item3);
+        return plans;
+    }
 
 
     private string PathOf(string name) => Path.Combine(_directory, $"{name}.x4");
