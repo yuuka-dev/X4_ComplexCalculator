@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
@@ -90,5 +91,8 @@ internal static class Sta
         var provider = (CSVLocalizationProvider)app.FindResource("CSVLocalizationProvider");
         provider.FileName = "Lang";
         LocalizeDictionary.Instance.DefaultProvider = provider;
+
+        // 言語は最初から決めておく．決めないと，MainWindowViewModel を作るテストの前と後で，表示の言語が変わる
+        LocalizeDictionary.Instance.Culture = CultureInfo.GetCultureInfo(TestEnvironment.Language);
     }
 }
