@@ -51,7 +51,7 @@ class ImportExporter
 
             if (vm.Import(import))
             {
-                _workAreaManager.Documents.Add(vm);
+                _workAreaManager.Add(vm);
             }
             else
             {

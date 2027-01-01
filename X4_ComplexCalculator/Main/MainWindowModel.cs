@@ -62,6 +62,12 @@ class MainWindowModel
 
         _workAreFileIO.OpenFiles(pathes);
 
+        // 開き直した場合は，先頭の計画を見る
+        if (_workAreaManager.Documents.Count > 0)
+        {
+            _workAreaManager.ActiveContent = _workAreaManager.Documents[0];
+        }
+
         // 何も開かなければ空の計画を追加する
         if (!pathes.Any())
         {

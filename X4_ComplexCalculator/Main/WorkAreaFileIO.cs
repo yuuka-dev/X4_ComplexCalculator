@@ -109,8 +109,7 @@ class WorkAreaFileIO : BindableBase
     public void CreateNew()
     {
         var vm = new WorkAreaViewModel(_workAreaManager.ActiveLayoutID, _localizedMessageBox.Clone());
-        _workAreaManager.Documents.Add(vm);
-        _workAreaManager.ActiveContent = vm;
+        _workAreaManager.Add(vm);
     }
 
 
@@ -173,7 +172,7 @@ class WorkAreaFileIO : BindableBase
                 loaded++;
             }
 
-            _workAreaManager.Documents.AddRange(viewModels);
+            _workAreaManager.AddRange(viewModels);
         }
         catch (Exception e)
         {

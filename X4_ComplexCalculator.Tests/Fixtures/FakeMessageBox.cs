@@ -21,6 +21,18 @@ internal sealed class FakeMessageBox : ILocalizedMessageBox
     public int Calls { get; private set; }
 
 
+    /// <summary>
+    /// 複数の選択肢の問いに返すボタンの番号．null なら既定のボタン
+    /// </summary>
+    public int? Choice { get; set; }
+
+
+    /// <summary>
+    /// 複数の選択肢の問いが呼ばれた回数
+    /// </summary>
+    public int ChoiceCalls { get; private set; }
+
+
     public void Ok(string messageKey, string titleKey, params object[] vs)
     {
     }
@@ -46,7 +58,10 @@ internal sealed class FakeMessageBox : ILocalizedMessageBox
 
 
     public int MultiChoiceInfo(string messageKey, string titleKey, IEnumerable<(string textKey, string? descriptionKey)> buttonsKey, int defaultButtonIndex, params object[] vs)
-        => defaultButtonIndex;
+    {
+        ChoiceCalls++;
+        return Choice ?? defaultButtonIndex;
+    }
 
 
     public void SetOwner(Window? window)
