@@ -19,17 +19,27 @@
     <UserControl.Resources>
         <x4cvt:SameObjectConverter x:Key="SameObjectConverter" />
 
-        <!--  計画 1 つ分の画面．全部作っておき，見ている計画のものだけを出す（切り替えても作り直さない）  -->
+        <!--  計画 1 つ分の画面  -->
         <DataTemplate x:Key="PlanTemplate">
-            <plnArea:WorkArea>
-                <plnArea:WorkArea.Visibility>
-                    <MultiBinding Converter="{StaticResource SameObjectConverter}">
+            <plnArea:WorkArea />
+        </DataTemplate>
+
+        <!--
+            見ている計画の入れ物だけを出す．畳まれた入れ物は測られずテンプレートが当たらないので，
+            計画の画面は初めて見たときに作られる．作った画面は入れ物の中に残る（切り替えても作り直さない）．
+            Visibility は画面ではなく入れ物に付ける（画面に付けると，全部の計画の画面がその場で作られる）．
+            FallbackValue は外さない: 結び付けが解ける前の入れ物は既定の Visible で，その間に測られると画面が作られる
+        -->
+        <Style x:Key="PlanContainerStyle" TargetType="{x:Type ContentPresenter}">
+            <Setter Property="Visibility">
+                <Setter.Value>
+                    <MultiBinding Converter="{StaticResource SameObjectConverter}" FallbackValue="{x:Static Visibility.Collapsed}">
                         <Binding />
                         <Binding Path="DataContext.ActiveContent" RelativeSource="{RelativeSource AncestorType={x:Type local:MainView}}" />
                     </MultiBinding>
-                </plnArea:WorkArea.Visibility>
-            </plnArea:WorkArea>
-        </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <!--  .x4 ファイルを落とす先．地があると，何も無い所でも受け取れる  -->
@@ -205,6 +215,7 @@
         <ItemsControl
             Grid.Row="2"
             Focusable="False"
+            ItemContainerStyle="{StaticResource PlanContainerStyle}"
             ItemTemplate="{StaticResource PlanTemplate}"
             ItemsSource="{Binding Documents}">
             <ItemsControl.ItemsPanel>

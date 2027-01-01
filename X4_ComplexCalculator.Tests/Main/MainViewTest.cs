@@ -186,6 +186,47 @@ public sealed class MainViewTest : IDisposable
     });
 
 
+    /// <summary>
+    /// 計画の画面は，見たときに初めて作る．一度作った画面は，切り替えても残る
+    /// </summary>
+    [Fact]
+    public void UnseenPlans_HaveNoViewYet() => Sta.Run(() =>
+    {
+        using var screen = new Screen();
+        screen.Vm.CreateNewCommand.Execute(null);
+        screen.Vm.CreateNewCommand.Execute(null);
+        screen.Vm.CreateNewCommand.Execute(null);
+        screen.Flush();
+
+        var last = Assert.Single(screen.WorkAreas());
+        Assert.Same(screen.Vm.ActiveContent, last.DataContext);
+
+        screen.Activate(screen.Vm.Documents[0]);
+        Assert.Equal(2, screen.WorkAreas().Count());
+
+        screen.Activate(screen.Vm.Documents[2]);
+        Assert.Equal(2, screen.WorkAreas().Count());
+        Assert.Same(last, screen.WorkAreaOf(screen.Vm.Documents[2]));
+    });
+
+
+    /// <summary>
+    /// 起動時の開き直しと同じ順（開いた直後に先頭を見る）では，先頭の計画の画面だけを作る
+    /// </summary>
+    [Fact]
+    public void ReopenedFiles_BuildOnlyTheFirstPlansView() => Sta.Run(() =>
+    {
+        using var screen = new Screen();
+
+        screen.Vm.OpenFiles(new[] { SavePlan("alpha"), SavePlan("beta"), SavePlan("gamma") });
+        screen.Vm.ActivatePlanCommand.Execute(screen.Vm.Documents[0]);
+        screen.Flush();
+
+        var area = Assert.Single(screen.WorkAreas());
+        Assert.Same(screen.Vm.Documents[0], area.DataContext);
+    });
+
+
     [Fact]
     public void EmptyHint_ShowsOnlyWhenNoPlans() => Sta.Run(() =>
     {
@@ -567,7 +608,7 @@ public sealed class MainViewTest : IDisposable
 
 
         /// <summary>
-        /// 全部の計画を 1 回ずつ見る（畳まれた部品は，見るまで中身が作られない）
+        /// 全部の計画を 1 回ずつ見る（計画の画面は，見るまで作られない）
         /// </summary>
         public void ViewEach()
         {
