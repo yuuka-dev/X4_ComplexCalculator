@@ -9,6 +9,7 @@ using System.Windows.Media;
 using X4_ComplexCalculator.Common;
 using X4_ComplexCalculator.Common.Collection;
 using X4_ComplexCalculator.DB;
+using X4_ComplexCalculator.Main;
 using X4_ComplexCalculator.Main.Menu.View.DBViewer;
 using X4_ComplexCalculator.Main.Menu.View.EmpireOverview;
 using X4_ComplexCalculator.Main.WorkArea;
@@ -59,6 +60,59 @@ public sealed class WindowShotsTest
             return new SelectModuleWindow(new ObservableRangeCollection<ModulesGridItem>());
         },
         "selectmodule");
+
+
+    [Theory]
+    [InlineData("dark")]
+    [InlineData("white")]
+    [InlineData("menhera-pink")]
+    [InlineData("jirai")]
+    public void MainView_Renders(string id) => Sta.Run(() =>
+    {
+        var directory = PlanFiles.CreateDirectory();
+        try
+        {
+            AppTheme.Apply(AppTheme.Find(id));
+            var path = Path.Combine(directory, "factory01.x4");
+            PlanFiles.Save(path, (SyntheticDb.ModEnergy, 2), (SyntheticDb.ModPlate, 3), (SyntheticDb.ModHab, 1));
+
+            var viewModel = new MainWindowViewModel(new FakeMessageBox());
+            var view = new MainView { DataContext = viewModel };
+            using var host = new ViewHost(view, 1280, 760);
+            viewModel.OpenFiles(new[] { path });
+            viewModel.CreateNewCommand.Execute(null);
+            host.Flush();
+            viewModel.ActivatePlanCommand.Execute(viewModel.Documents[0]);
+            host.Flush();
+
+            var problems = new List<string>();
+            for (var i = 0; i < 4; i++)
+            {
+                viewModel.Documents[0].Layout.RightTabIndex = i;
+                host.Flush();
+
+                WindowShot.Save(view, $"main-{id}-{i}");
+
+                problems.AddRange(ThemeLeaks.Find(view));
+                if (id is "dark" or "jirai")
+                {
+                    problems.AddRange(LightBlocks.Find(view).Select(x => $"明るい升目: タブ {i} ({x.X},{x.Y})"));
+                }
+            }
+
+            foreach (var plan in viewModel.Documents)
+            {
+                plan.Dispose();
+            }
+
+            Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems.Distinct().Take(60)));
+        }
+        finally
+        {
+            AppTheme.Apply(AppTheme.Default);
+            PlanFiles.DeleteDirectory(directory);
+        }
+    });
 
 
     private static void Check(string id, Func<Window> create, string name) => Sta.Run(() =>

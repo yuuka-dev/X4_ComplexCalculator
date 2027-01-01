@@ -4,7 +4,6 @@ using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Windows.Data;
-using System.Windows.Threading;
 using X4_ComplexCalculator.Main;
 using X4_ComplexCalculator.Main.WorkArea;
 using X4_ComplexCalculator.Tests.Fixtures;
@@ -26,7 +25,7 @@ public sealed class WorkAreaManagerTest : IDisposable
 
     public WorkAreaManagerTest()
     {
-        _manager = Sta.Run(() => new WorkAreaManager(_messageBox));
+        _manager = Sta.Run(() => new WorkAreaManager());
     }
 
 
@@ -356,25 +355,6 @@ public sealed class WorkAreaManagerTest : IDisposable
 
 
     /// <summary>
-    /// 古い画面（タブの ×）の経路でも，見ている計画が一覧の外に残らない．Task 6 で経路ごと消す
-    /// </summary>
-    [Fact]
-    public void DocumentClosing_ActivePlan_MovesToNeighbor() => Sta.Run(() =>
-    {
-        var (a, b, c) = AddThree();
-        _manager.ActiveContent = b;
-
-        Assert.False(_manager.DocumentClosing(b));
-        var frame = new DispatcherFrame();
-        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => frame.Continue = false));
-        Dispatcher.PushFrame(frame);
-
-        Assert.Equal(new[] { a, c }, _manager.Documents);
-        Assert.Same(c, _manager.ActiveContent);
-    });
-
-
-    /// <summary>
     /// 保存済みの計画を 1 つ作る．UI スレッドで呼ぶ
     /// </summary>
     private WorkAreaViewModel LoadPlan(string name)
@@ -400,7 +380,7 @@ public sealed class WorkAreaManagerTest : IDisposable
     }
 
 
-    private WorkAreaViewModel CreatePlan() => new(-1, _messageBox);
+    private WorkAreaViewModel CreatePlan() => new(_manager.Layout, _messageBox);
 
 
     private string PathOf(string name) => Path.Combine(_directory, $"{name}.x4");

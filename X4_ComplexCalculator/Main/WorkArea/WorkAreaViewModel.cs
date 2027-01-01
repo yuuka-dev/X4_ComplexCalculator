@@ -1,16 +1,10 @@
-﻿using AvalonDock;
-using Prism.Commands;
-using Prism.Mvvm;
+﻿using Prism.Mvvm;
 using System;
-using System.Windows.Input;
-using X4_ComplexCalculator.Common.Collection;
 using X4_ComplexCalculator.Common.Dialog.MessageBoxes;
 using X4_ComplexCalculator.Main.Menu.File.Export;
 using X4_ComplexCalculator.Main.Menu.File.Import;
 using X4_ComplexCalculator.Main.WorkArea.SaveDataWriter;
-using X4_ComplexCalculator.Main.WorkArea.UI;
 using X4_ComplexCalculator.Main.WorkArea.UI.BuildResourcesGrid;
-using X4_ComplexCalculator.Main.WorkArea.UI.Menu.Tab;
 using X4_ComplexCalculator.Main.WorkArea.UI.ModulesGrid;
 using X4_ComplexCalculator.Main.WorkArea.UI.ProductsGrid;
 using X4_ComplexCalculator.Main.WorkArea.UI.StationSummary;
@@ -34,12 +28,6 @@ public sealed class WorkAreaViewModel : BindableBase, IDisposable
 
 
     #region プロパティ
-    /// <summary>
-    /// 表示/非表示用メニューアイテム一覧
-    /// </summary>
-    public ObservableRangeCollection<VisiblityMenuItem> VisiblityMenuItems => LayoutManager.VisiblityMenuItems;
-
-
     /// <summary>
     /// モジュール一覧
     /// </summary>
@@ -89,12 +77,6 @@ public sealed class WorkAreaViewModel : BindableBase, IDisposable
 
 
     /// <summary>
-    /// アンロード時
-    /// </summary>
-    public ICommand OnLoadedCommand { get; }
-
-
-    /// <summary>
     /// モジュールの内容に変更があったか
     /// </summary>
     public bool HasChanged => _model.HasChanged;
@@ -107,9 +89,9 @@ public sealed class WorkAreaViewModel : BindableBase, IDisposable
 
 
     /// <summary>
-    /// レイアウト管理
+    /// 全部の計画で共有する画面の状態
     /// </summary>
-    public LayoutManager LayoutManager { get; }
+    public PlanLayoutState Layout { get; }
 
 
     /// <summary>
@@ -122,15 +104,12 @@ public sealed class WorkAreaViewModel : BindableBase, IDisposable
     /// <summary>
     /// コンストラクタ
     /// </summary>
-    /// <param name="layoutID">レイアウトID</param>
+    /// <param name="layout">全部の計画で共有する画面の状態</param>
     /// <param name="messageBox">メッセージボックス表示用</param>
-    /// <remarks>
-    /// レイアウトIDが負の場合、レイアウトは指定されていない事にする
-    /// </remarks>
-    public WorkAreaViewModel(long layoutID, ILocalizedMessageBox messageBox)
+    public WorkAreaViewModel(PlanLayoutState layout, ILocalizedMessageBox messageBox)
     {
         _model                  = new(new SQLiteSaveDataWriter(messageBox));
-        LayoutManager           = new LayoutManager(layoutID);
+        Layout                  = layout;
         MessageBox              = messageBox;
 
         Summary                 = new(_model.StationData);
@@ -141,7 +120,6 @@ public sealed class WorkAreaViewModel : BindableBase, IDisposable
         StorageAssign           = new(_model.StationData);
 
         Modules.AutoAddModuleCommand = Products.AutoAddModuleCommand;
-        OnLoadedCommand     = new DelegateCommand<DockingManager>(LayoutManager.OnLoaded);
 
         _model.PropertyChanged += Model_PropertyChanged;
     }
@@ -192,10 +170,12 @@ public sealed class WorkAreaViewModel : BindableBase, IDisposable
             case nameof(_model.HasChanged):
                 RaisePropertyChanged(nameof(HasChanged));
                 RaisePropertyChanged(nameof(Title));
+                RaisePropertyChanged(nameof(SaveFilePath));
                 break;
 
             case nameof(_model.Title):
                 RaisePropertyChanged(nameof(Title));
+                RaisePropertyChanged(nameof(SaveFilePath));
                 break;
 
             default:
@@ -211,7 +191,6 @@ public sealed class WorkAreaViewModel : BindableBase, IDisposable
     {
         _model.PropertyChanged -= Model_PropertyChanged;
         _model.Dispose();
-        LayoutManager.Dispose();
         Summary.Dispose();
         Modules.Dispose();
         Products.Dispose();

@@ -13,9 +13,6 @@
                 <!--  テーマの色と，アプリ全体の資源  -->
                 <ResourceDictionary Source="/X4_ComplexCalculator;component/Themes/Controls.xaml" />
 
-                <!--  MenuItem用の定義読み込み  -->
-                <ResourceDictionary Source="/X4_ComplexCalculator;component/Themes/MenuItemThemes.xaml" />
-
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

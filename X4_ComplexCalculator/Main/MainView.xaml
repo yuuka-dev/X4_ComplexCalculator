@@ -1,0 +1,272 @@
+﻿<!--
+    メイン画面の中身: メニュー，計画のタブ，見ている計画．DataContext は MainWindowViewModel．
+    窓（MainWindow）と分けてあるのは，窓を出すと本物の DB を開きに行くので，テストはこの部品だけを出すため
+-->
+<UserControl
+    x:Class="X4_ComplexCalculator.Main.MainView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dd="urn:gong-wpf-dragdrop"
+    xmlns:lex="http://wpflocalizeextension.codeplex.com"
+    xmlns:local="clr-namespace:X4_ComplexCalculator.Main"
+    xmlns:plnArea="clr-namespace:X4_ComplexCalculator.Main.WorkArea"
+    xmlns:x4cvt="clr-namespace:X4_ComplexCalculator.Common.ValueConverter"
+    lex:LocalizeDictionary.DefaultProvider="{StaticResource CSVLocalizationProvider}"
+    lex:LocalizeDictionary.DesignCulture="en"
+    lex:ResxLocalizationProvider.DefaultAssembly="WPFLocalizeExtension"
+    lex:ResxLocalizationProvider.DefaultDictionary="StringResources">
+
+    <UserControl.Resources>
+        <x4cvt:SameObjectConverter x:Key="SameObjectConverter" />
+
+        <!--  計画 1 つ分の画面．全部作っておき，見ている計画のものだけを出す（切り替えても作り直さない）  -->
+        <DataTemplate x:Key="PlanTemplate">
+            <plnArea:WorkArea>
+                <plnArea:WorkArea.Visibility>
+                    <MultiBinding Converter="{StaticResource SameObjectConverter}">
+                        <Binding />
+                        <Binding Path="DataContext.ActiveContent" RelativeSource="{RelativeSource AncestorType={x:Type local:MainView}}" />
+                    </MultiBinding>
+                </plnArea:WorkArea.Visibility>
+            </plnArea:WorkArea>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!--  .x4 ファイルを落とす先．地があると，何も無い所でも受け取れる  -->
+    <Grid
+        dd:DragDrop.DropHandler="{Binding}"
+        dd:DragDrop.IsDropTarget="True"
+        Background="Transparent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+
+        <!--  ウィンドウ上部メニュー  -->
+        <Menu x:Name="MainMenu" Grid.Row="0">
+
+            <!--  ファイル(F)  -->
+            <MenuItem Header="{lex:Loc Lang:MainWindow_Menu_File_Header}">
+
+                <!--  新規  -->
+                <MenuItem
+                    Command="{Binding CreateNewCommand, Mode=OneTime}"
+                    Header="{lex:Loc Lang:MainWindow_Menu_File_MenuItem_New_Header}"
+                    InputGestureText="Ctrl+N" />
+
+                <!--  上書き保存  -->
+                <MenuItem
+                    Command="{Binding SaveCommand, Mode=OneTime}"
+                    Header="{lex:Loc Lang:MainWindow_Menu_File_MenuItem_OverwriteSave_Header}"
+                    InputGestureText="Ctrl+S" />
+
+                <!--  名前を付けて保存  -->
+                <MenuItem
+                    Command="{Binding SaveAsCommand, Mode=OneTime}"
+                    Header="{lex:Loc Lang:MainWindow_Menu_File_MenuItem_SaveAs_Header}"
+                    InputGestureText="Shift+Ctrl+S" />
+
+                <!--  開く  -->
+                <MenuItem
+                    Command="{Binding OpenCommand, Mode=OneTime}"
+                    Header="{lex:Loc Lang:MainWindow_Menu_File_MenuItem_Open_Header}"
+                    InputGestureText="Ctrl+O" />
+
+                <Separator />
+
+                <!--  インポート  -->
+                <MenuItem
+                    Header="{lex:Loc Lang:MainWindow_Menu_File_MenuItem_Import_Header}"
+                    InputGestureText="Ctrl+I"
+                    ItemsSource="{Binding Imports}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="{x:Type MenuItem}">
+                            <Setter Property="MenuItem.Header">
+                                <Setter.Value>
+                                    <MultiBinding Converter="{lex:TranslateConverter}" Mode="OneWay">
+                                        <Binding Mode="OneTime" Path="Title" />
+                                        <Binding
+                                            Mode="OneWay"
+                                            Path="Culture"
+                                            Source="{x:Static lex:LocalizeDictionary.Instance}" />
+                                    </MultiBinding>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="Command" Value="{Binding Command, Mode=OneTime}" />
+                            <Setter Property="CommandParameter" Value="{Binding ., Mode=OneTime}" />
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+
+                <!--  エクスポート  -->
+                <MenuItem
+                    Header="{lex:Loc Lang:MainWindow_Menu_File_MenuItem_Export_Header}"
+                    InputGestureText="Ctrl+E"
+                    ItemsSource="{Binding Exports}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="{x:Type MenuItem}">
+                            <Setter Property="MenuItem.Header">
+                                <Setter.Value>
+                                    <MultiBinding Converter="{lex:TranslateConverter}" Mode="OneWay">
+                                        <Binding Mode="OneTime" Path="Title" />
+                                        <Binding
+                                            Mode="OneWay"
+                                            Path="Culture"
+                                            Source="{x:Static lex:LocalizeDictionary.Instance}" />
+                                    </MultiBinding>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="Command" Value="{Binding Command, Mode=OneTime}" />
+                            <Setter Property="CommandParameter" Value="{Binding ., Mode=OneTime}" />
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+
+                <Separator />
+
+                <!--  DB更新  -->
+                <MenuItem
+                    Command="{Binding UpdateDBCommand, Mode=OneTime}"
+                    Header="{lex:Loc Lang:MainWindow_Menu_File_UpdateDB_Header}"
+                    InputGestureText="Ctrl+U" />
+
+            </MenuItem>
+
+
+            <!--  表示(V)  -->
+            <MenuItem Header="{lex:Loc Lang:MainWindow_Menu_View_Header}">
+                <!--  帝国の概要  -->
+                <MenuItem Command="{Binding OpenEmpireOverviewWindowCommand, Mode=OneTime}" Header="{lex:Loc Lang:MainWindow_Menu_EmpireOverview_Header}" />
+
+                <!--  DBビュワー  -->
+                <MenuItem Command="{Binding OpenDBViewerWindowCommand, Mode=OneTime}" Header="{lex:Loc Lang:DBViewer}" />
+
+            </MenuItem>
+
+            <!--  設定(S)  -->
+            <MenuItem Header="{lex:Loc Lang:MainWindow_Menu_Settings_Header}">
+
+                <!--  言語  -->
+                <MenuItem Header="{lex:Loc Lang:MainWindow_Menu_Language_Title}" ItemsSource="{Binding Languages, Mode=OneTime}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="{x:Type MenuItem}">
+                            <Setter Property="MenuItem.Header" Value="{Binding CultureInfo.NativeName, Mode=OneTime}" />
+                            <Setter Property="MenuItem.IsChecked" Value="{Binding IsChecked.Value, Mode=TwoWay}" />
+                            <Setter Property="MenuItem.IsCheckable" Value="{Binding IsCheckable.Value, Mode=OneWay}" />
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+
+                <!--  テーマ（押しても印は自分では変えないので，IsCheckable は付けない）  -->
+                <MenuItem Header="{lex:Loc Lang:MainWindow_Menu_Theme_Title}" ItemsSource="{Binding Themes, Mode=OneTime}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="{x:Type MenuItem}">
+                            <Setter Property="MenuItem.Header">
+                                <Setter.Value>
+                                    <MultiBinding Converter="{lex:TranslateConverter}" Mode="OneWay">
+                                        <Binding Mode="OneTime" Path="Title" />
+                                        <Binding
+                                            Mode="OneWay"
+                                            Path="Culture"
+                                            Source="{x:Static lex:LocalizeDictionary.Instance}" />
+                                    </MultiBinding>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="MenuItem.IsChecked" Value="{Binding IsChecked, Mode=OneWay}" />
+                            <Setter Property="Command" Value="{Binding SelectCommand, Mode=OneTime}" />
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+
+            </MenuItem>
+
+            <!--  ヘルプ(H)  -->
+            <MenuItem Header="{lex:Loc Lang:MainWindow_Menu_Help_Title}">
+
+                <!--  問題を報告  -->
+                <MenuItem Command="{Binding ReportIssueCommand, Mode=OneTime}" Header="{lex:Loc Lang:MainWindow_Menu_Help_ReportIssue}" />
+
+                <Separator />
+
+                <!--  X4_ComplexCalculator について  -->
+                <MenuItem Command="{Binding VersionInfoCommand, Mode=OneTime}" Header="{lex:Loc Lang:MainWindow_Menu_Help_VersionInfo_Title}" />
+
+            </MenuItem>
+        </Menu>
+
+
+        <!--  計画のタブ  -->
+        <local:PlanTabStrip Grid.Row="1" />
+
+
+        <!--  計画の入れ物．ListBox と TabControl は使わない（矢印キーで計画が替わる，画面が使い回されて並べ替えが消える）  -->
+        <ItemsControl
+            Grid.Row="2"
+            Focusable="False"
+            ItemTemplate="{StaticResource PlanTemplate}"
+            ItemsSource="{Binding Documents}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Grid />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
+
+
+        <!--  計画が 1 つも無いときの案内  -->
+        <TextBlock
+            x:Name="EmptyHint"
+            Grid.Row="2"
+            Margin="16"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Foreground="{DynamicResource MutedBrush}"
+            Text="{lex:Loc Lang:MainWindow_EmptyHint}"
+            TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ActiveContent}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+
+        <!--  読み込み中の覆い  -->
+        <Grid
+            x:Name="BusyOverlay"
+            Grid.RowSpan="3"
+            Visibility="{Binding FileLoadingIsBusy, Mode=OneWay, Converter={StaticResource Bool2VisiblityConverter}}">
+            <Rectangle Fill="{DynamicResource BgBrush}" Opacity="0.6" />
+            <Border
+                Padding="16,12"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource PopupBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="6">
+                <StackPanel>
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontWeight="Bold"
+                        Text="{lex:Loc Lang:MainWindow_LoadingFile}" />
+                    <TextBlock
+                        Margin="0,4,0,4"
+                        HorizontalAlignment="Center"
+                        Text="{Binding LoadingFileName, Mode=OneWay}" />
+                    <ProgressBar
+                        Width="200"
+                        Height="15"
+                        Value="{Binding FileLoadingProgress, Mode=OneWay}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

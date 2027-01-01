@@ -47,11 +47,10 @@ public sealed class XamlRulesTest
     public void LocalStyles_KeepTheAppStyle()
     {
         const string types = "Button|ToggleButton|CheckBox|TextBox|ComboBox|Label|MenuItem|ListBoxItem|ListViewItem|" +
-                             "DataGridColumnHeader|DataGridCell|ScrollViewer|ScrollBar|ToolTip";
+                             "DataGridColumnHeader|DataGridCell|ScrollViewer|ScrollBar|ToolTip|RadioButton|TabControl|TabItem|GridSplitter|ProgressBar";
         var missing = new List<string>();
         foreach (var (file, text) in Sources())
         {
-            // ProgressBar は，MainWindow で隠すためだけのスタイルがあるので含めない
             foreach (Match match in Regex.Matches(text, @"<Style\s[^>]*>", RegexOptions.Singleline))
             {
                 // ライブラリの鍵付きのスタイルは，BasedOn がアプリの見た目に届かないので，色を直に指定している
@@ -116,6 +115,30 @@ public sealed class XamlRulesTest
     public void Xaml_DoesNotUseSystemColors()
     {
         Assert.Empty(Sources().Where(x => x.Text.Contains("SystemColors.")).Select(x => x.File));
+    }
+
+
+    [Fact]
+    public void Xaml_DoesNotUseAvalonDock()
+    {
+        Assert.Empty(Sources().Where(x => x.Text.Contains("AvalonDock") || x.Text.Contains("avdk:")).Select(x => x.File));
+
+        var project = File.ReadAllText(Path.Combine(RepositoryPaths.Root, "X4_ComplexCalculator", "X4_ComplexCalculator.csproj"));
+        Assert.DoesNotContain("AvalonDock", project);
+    }
+
+
+    /// <summary>
+    /// App.xaml に直に置いた資源は，テストから見えないので，取り込みだけを書く
+    /// </summary>
+    [Fact]
+    public void AppXaml_OnlyMergesControls()
+    {
+        var app = Sources().Single(x => x.File == "X4_ComplexCalculator/App.xaml").Text;
+
+        var merged = Assert.Single(Regex.Matches(app, @"<ResourceDictionary\s+Source=""(?<source>[^""]*)""").Cast<Match>());
+        Assert.EndsWith("/Themes/Controls.xaml", merged.Groups["source"].Value);
+        Assert.DoesNotContain("x:Key", app);
     }
 
 

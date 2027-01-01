@@ -1,5 +1,4 @@
-﻿using AvalonDock;
-using GongSolutions.Wpf.DragDrop;
+﻿using GongSolutions.Wpf.DragDrop;
 using Prism.Commands;
 using Prism.Mvvm;
 using System;
@@ -19,7 +18,6 @@ using X4_ComplexCalculator.Main.Menu.File.Import;
 using X4_ComplexCalculator.Main.Menu.File.Import.LoadoutImport;
 using X4_ComplexCalculator.Main.Menu.File.Import.StationPlanImport;
 using X4_ComplexCalculator.Main.Menu.Lang;
-using X4_ComplexCalculator.Main.Menu.Layout;
 using X4_ComplexCalculator.Main.Menu.Theme;
 using X4_ComplexCalculator.Main.Menu.View.DBViewer;
 using X4_ComplexCalculator.Main.Menu.View.EmpireOverview;
@@ -95,12 +93,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
 
 
     /// <summary>
-    /// レイアウト保存
-    /// </summary>
-    public ICommand SaveLayout { get; }
-
-
-    /// <summary>
     /// 新規作成
     /// </summary>
     public ICommand CreateNewCommand { get; }
@@ -155,12 +147,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
 
 
     /// <summary>
-    /// タブが閉じられる時
-    /// </summary>
-    public ICommand DocumentClosingCommand { get; }
-
-
-    /// <summary>
     /// 見る計画を選ぶ
     /// </summary>
     public ICommand ActivatePlanCommand { get; }
@@ -193,24 +179,7 @@ class MainWindowViewModel : BindableBase, IDropTarget
     /// <summary>
     /// 見ている計画
     /// </summary>
-    public WorkAreaViewModel? ActiveContent
-    {
-        // AvalonDock はタブを閉じる途中などに一覧に無い値を入れてくるので，一覧にある計画だけ渡す
-        set
-        {
-            if (value is not null && Documents.Contains(value))
-            {
-                _workAreaManager.ActiveContent = value;
-            }
-        }
-        get => _workAreaManager.ActiveContent;
-    }
-
-
-    /// <summary>
-    /// レイアウト一覧
-    /// </summary>
-    public ObservableCollection<LayoutMenuItem> Layouts => _workAreaManager.Layouts;
+    public WorkAreaViewModel? ActiveContent => _workAreaManager.ActiveContent;
 
 
     /// <summary>
@@ -264,20 +233,18 @@ class MainWindowViewModel : BindableBase, IDropTarget
     public MainWindowViewModel(ILocalizedMessageBox messageBox)
     {
         _localizedMessageBox             = messageBox;
-        _workAreaManager                 = new(_localizedMessageBox);
+        _workAreaManager                 = new();
         _workAreaFileIO                  = new(_workAreaManager, messageBox);
         _mainWindowModel                 = new(_workAreaManager, _workAreaFileIO, _localizedMessageBox);
         WindowLoadedCommand              = new DelegateCommand(WindowLoaded);
         WindowClosingCommand             = new DelegateCommand<CancelEventArgs>(WindowClosing);
         CreateNewCommand                 = new DelegateCommand(_workAreaFileIO.CreateNew);
-        SaveLayout                       = new DelegateCommand(_workAreaManager.SaveLayout);
         SaveCommand                      = new DelegateCommand(_workAreaFileIO.Save);
         SaveAsCommand                    = new DelegateCommand(_workAreaFileIO.SaveAs);
         OpenCommand                      = new DelegateCommand(_workAreaFileIO.Open);
         UpdateDBCommand                  = new DelegateCommand(_mainWindowModel.UpdateDB);
         ReportIssueCommand               = new DelegateCommand(ReportIssue);
         VersionInfoCommand               = new DelegateCommand(ShowVersionInfo);
-        DocumentClosingCommand           = new DelegateCommand<DocumentClosingEventArgs>(DocumentClosing);
         OpenEmpireOverviewWindowCommand  = new DelegateCommand(OpenEmpireOverviewWindow);
         OpenDBViewerWindowCommand        = new DelegateCommand(OpenDBViewerWindow);
         ActivatePlanCommand              = new DelegateCommand<WorkAreaViewModel>(ActivatePlan);
@@ -462,7 +429,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
         {
             // DB接続開始
             _mainWindowModel.Init();
-            _workAreaManager.Init();
         }
         catch (Exception e)
         {
@@ -485,19 +451,6 @@ class MainWindowViewModel : BindableBase, IDropTarget
             _workAreaManager.Dispose();
         }
     }
-
-    /// <summary>
-    /// タブが閉じられる時
-    /// </summary>
-    /// <param name="e"></param>
-    private void DocumentClosing(DocumentClosingEventArgs e)
-    {
-        if (e.Document.Content is WorkAreaViewModel workArea)
-        {
-            e.Cancel = _workAreaManager.DocumentClosing(workArea);
-        }
-    }
-
 
     /// <summary>
     /// 帝国の概要ウィンドウを開く

@@ -102,25 +102,6 @@ EmpireOverview_Total;合計
 EmpireOverview_ProductList;製品一覧
 EmpireOverview_AggregationTarget;集計対象
 
-# Layout(L) --------------------------------------------
-MainWindow_Menu_Layout_Header;レイアウト(_L)
-MainWindow_Menu_Layout_MenuItem_SaveLayout_Header;レイアウト保存
-MainWindow_Menu_Layout_MenuItem_SaveLayout_Title;レイアウト保存
-MainWindow_Menu_Layout_MenuItem_SaveLayout_Description;保存するレイアウトの名称を入力して下さい
-MainWindow_Menu_Layout_MenuItem_SaveLayout_SucceededMessage;計画「{0}」のレイアウトを「{1}」として保存しました。
-MainWindow_Menu_Layout_MenuItem_SaveLayout_TabDoesNotSelectedMessage;レイアウト保存対象のタブが選択されていません。\r\n保存対象のタブを選択後、再度実行して下さい。
-MainWindow_Menu_Layout_MenuItem_SaveLayout_FailedMessage;レイアウトの保存に失敗しました。\r\n\r\n■理由：\r\n{0}
-MainWindow_Menu_Layout_MenuItem_LayoutList_Header;レイアウト一覧
-MainWindow_Menu_Layout_MenuItem_LayoutList_Overwrite_Button_ToolTip;レイアウトを上書き
-MainWindow_Menu_Layout_MenuItem_LayoutList_Overwrite_SuccessMessage;計画「{0}」のレイアウトを「{1}」として上書き保存しました。
-MainWindow_Menu_Layout_MenuItem_LayoutList_Overwrite_FailedMessage;レイアウトの上書き保存に失敗しました。\r\n\r\n■理由：\r\n{0}
-MainWindow_Menu_Layout_MenuItem_LayoutList_Rename_Button_ToolTip;名前を変更
-MainWindow_Menu_Layout_MenuItem_LayoutList_Rename_Title;レイアウト名編集
-MainWindow_Menu_Layout_MenuItem_LayoutList_Rename_Description;新しいレイアウト名を入力して下さい
-MainWindow_Menu_Layout_MenuItem_LayoutList_DeleteLayoutButton_ToolTip;削除
-MainWindow_Menu_Layout_MenuItem_LayoutList_DeleteLayoutButton_ConfirmMessage;レイアウト「{0}」を本当に削除しますか？
-MainWindow_Menu_Layout_InvalidLayoutNameMessage;レイアウト名が無効です。\r\n空白文字以外の文字を1文字以上入力して下さい。
-
 # Language ---------------------------------------------
 MainWindow_Menu_Language_Title;言語
 
@@ -175,14 +156,18 @@ ImportLoadout_Imported;インポート済み
 # ------------------------------------------------------
 # Plan
 # ------------------------------------------------------
-PlanArea_Tab;タブ
 PlanArea_ModuleList;モジュール
-PlanArea_Products;製品
-PlanArea_Summary;概要
 PlanArea_BuildResources;建造
 PlanArea_Storages;保管庫
 PlanArea_StorageAssign;保管庫割当
 PlanArea_Settings;設定
+MainWindow_NewPlan_ToolTip;新しい計画
+MainWindow_ClosePlan_ToolTip;閉じる
+MainWindow_EmptyHint;＋ で計画を作るか，.x4 ファイルをここへ落としてください．
+PlanBand_Profit;利益
+PlanBand_Workforce;労働者
+PlanBand_BuildCost;建造費
+PlanTab_Balance;収支
 
 
 # ------------------------------------------------------

@@ -1,14 +1,10 @@
 ﻿using Prism.Mvvm;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Reactive.Linq;
 using System.Windows;
 using System.Windows.Threading;
 using X4_ComplexCalculator.Common.Collection;
-using X4_ComplexCalculator.Common.Dialog.MessageBoxes;
-using X4_ComplexCalculator.Main.Menu.Layout;
 using X4_ComplexCalculator.Main.WorkArea;
 
 namespace X4_ComplexCalculator.Main;
@@ -29,12 +25,6 @@ class WorkAreaManager : BindableBase, IDisposable
     ///ガベコレ用タイマー
     /// </summary>
     private readonly DispatcherTimer _gcTimer;
-
-
-    /// <summary>
-    /// レイアウト管理用クラス
-    /// </summary>
-    private readonly LayoutsManager _layoutsManager;
 
 
     /// <summary>
@@ -69,59 +59,26 @@ class WorkAreaManager : BindableBase, IDisposable
 
 
     /// <summary>
-    /// レイアウト一覧
-    /// </summary>
-    public ObservableCollection<LayoutMenuItem> Layouts => _layoutsManager.Layouts;
-
-
-    /// <summary>
-    /// 現在のレイアウトID
-    /// </summary>
-    public long ActiveLayoutID => _layoutsManager.ActiveLayout.Value?.LayoutID ?? -1;
-
-
-    /// <summary>
     /// ワークエリア一覧
     /// </summary>
     public ObservableRangeCollection<WorkAreaViewModel> Documents { get; } = new();
+
+
+    /// <summary>
+    /// 全部の計画で共有する画面の状態
+    /// </summary>
+    public PlanLayoutState Layout { get; } = new();
     #endregion
 
 
     /// <summary>
     /// コンストラクタ
     /// </summary>
-    /// <param name="messageBox">メッセージボックス表示用</param>
-    public WorkAreaManager(ILocalizedMessageBox messageBox)
+    public WorkAreaManager()
     {
-        _layoutsManager = new LayoutsManager(this, messageBox);
-
         _gcTimer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, new EventHandler(GarvageCollect), Application.Current.Dispatcher);
         _gcTimer.Stop();
-
-        // 現在のレイアウトが変更された場合、開いているドキュメントすべてに適用する
-        _layoutsManager.ActiveLayout
-            .Where(layout => layout is not null)
-            .Select(layout => layout?.LayoutID ?? throw new InvalidOperationException())
-            .Subscribe(layoutID =>
-            {
-                foreach (var document in Documents)
-                {
-                    document.LayoutManager.SetLayout(layoutID);
-                }
-            });
     }
-
-
-    /// <summary>
-    /// 初期化
-    /// </summary>
-    public void Init() => _layoutsManager.Init();
-
-
-    /// <summary>
-    /// レイアウト保存
-    /// </summary>
-    public void SaveLayout() => _layoutsManager.SaveLayout(ActiveContent);
 
 
     /// <summary>
@@ -184,30 +141,6 @@ class WorkAreaManager : BindableBase, IDisposable
     /// 前の計画を見る．端では末尾へ回る
     /// </summary>
     public void ActivatePrevious() => ActivateOffset(-1);
-
-
-    /// <summary>
-    /// 作業エリアが閉じられる時
-    /// </summary>
-    /// <param name="vm">閉じようとしている作業エリア</param>
-    /// <returns></returns>
-    public bool DocumentClosing(WorkAreaViewModel vm)
-    {
-        var canceled = !ConfirmClose(vm);
-
-        // 閉じる場合、リソースを開放
-        if (!canceled)
-        {
-            vm.Dispose();
-
-            // 一覧から外すのは，AvalonDock がタブを閉じ終わってから
-            Dispatcher.CurrentDispatcher.BeginInvoke(new Action(() => RemoveDocument(vm)), DispatcherPriority.Background);
-
-            StartGarbageCollection();
-        }
-
-        return canceled;
-    }
 
 
     /// <summary>
@@ -336,5 +269,5 @@ class WorkAreaManager : BindableBase, IDisposable
 
 
     /// <inheritdoc />
-    public void Dispose() => _layoutsManager.Dispose();
+    public void Dispose() => _gcTimer.Stop();
 }

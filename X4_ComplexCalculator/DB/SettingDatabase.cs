@@ -230,22 +230,4 @@ WHERE
         });
     }
 
-
-    /// <summary>
-    /// 空いている(使用可能な)レイアウトIDを取得する
-    /// </summary>
-    /// <returns>空いている(使用可能な)レイアウトID</returns>
-    public long GetLastLayoutID()
-    {
-        // 空いているレイアウトIDを取得する
-        var sql = @"
-SELECT
-    ifnull(MIN( LayoutID + 1 ), 0) AS LayoutID
-FROM
-    WorkAreaLayouts
-WHERE
-    ( LayoutID + 1 ) NOT IN ( SELECT LayoutID FROM WorkAreaLayouts)";
-
-        return QuerySingle<long>(sql);
-    }
 }
